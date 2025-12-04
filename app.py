@@ -1,20 +1,22 @@
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask import (Flask, render_template, request, redirect, url_for, jsonify, flash)
 from models.alumnos_dao import (
     obtener_todos_los_alumnos,
     insertar_alumno,
     actualizar_qr_alumno,
     obtener_alumno_por_matricula,   
 )
-from models.registros_dao import insertar_registro, obtener_registros_por_alumno
+from models.registros_dao import( insertar_registro, 
+obtener_registros_por_alumno, obtener_ultimos_registros)
 import qrcode
 import os
 
 app = Flask(__name__)
-
+app.secret_key = "007agent" 
 @app.route("/")
 def index():
     alumnos = obtener_todos_los_alumnos()
-    return render_template("index.html", alumnos=alumnos)
+    ultimos = obtener_ultimos_registros()
+    return render_template("index.html", alumnos=alumnos, ultimos = ultimos)
 
 @app.route("/nuevo", methods=["GET", "POST"])
 def nuevo_alumno():
@@ -103,4 +105,4 @@ def api_scan():
         }
     })
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port = 5001)

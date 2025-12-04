@@ -38,3 +38,28 @@ def obtener_registros_por_alumno(id_alumno):
     cursor.close()
     conn.close()
     return registros
+def obtener_ultimos_registros():
+    """
+    Devuelve un diccionario con el último registro de cada alumno:
+    { id_alumno: registro_dict }
+    """
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = """
+        SELECT r1.*
+        FROM registros r1
+        JOIN (
+            SELECT id_alumno, MAX(fecha_hora) AS max_fecha
+            FROM registros
+            GROUP BY id_alumno
+        ) r2
+        ON r1.id_alumno = r2.id_alumno
+        AND r1.fecha_hora = r2.max_fecha
+    """
+    cursor.execute(sql)
+    filas = cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    ultimos = {fila["id_alumno"]: fila for fila in filas}
+    return ultimos
