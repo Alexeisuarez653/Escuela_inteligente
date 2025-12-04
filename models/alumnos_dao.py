@@ -1,9 +1,7 @@
 # models/alumnos_dao.py
-
 from config import get_connection
 
 def obtener_todos_los_alumnos():
-    """Devuelve una lista de todos los alumnos en la BD."""
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute("SELECT * FROM alumnos ORDER BY id_alumno DESC")
@@ -12,9 +10,7 @@ def obtener_todos_los_alumnos():
     conn.close()
     return alumnos
 
-
 def insertar_alumno(matricula, nombre, carrera, semestre):
-    """Inserta un alumno sencillo (sin foto ni QR de momento)."""
     conn = get_connection()
     cursor = conn.cursor()
     sql = """
@@ -24,5 +20,25 @@ def insertar_alumno(matricula, nombre, carrera, semestre):
     valores = (matricula, nombre, carrera, semestre)
     cursor.execute(sql, valores)
     conn.commit()
+    id_nuevo = cursor.lastrowid   
     cursor.close()
     conn.close()
+    return id_nuevo
+
+def actualizar_qr_alumno(id_alumno, qr_filename):
+    conn = get_connection()
+    cursor = conn.cursor()
+    sql = "UPDATE alumnos SET qr_code = %s WHERE id_alumno = %s"
+    cursor.execute(sql, (qr_filename, id_alumno))
+    conn.commit()
+    cursor.close()
+    conn.close()
+def obtener_alumno_por_matricula(matricula):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = "SELECT * FROM alumnos WHERE matricula = %s"
+    cursor.execute(sql, (matricula,))
+    alumno = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return alumno  

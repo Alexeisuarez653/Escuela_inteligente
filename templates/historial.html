@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Historial de accesos</title>
+  </head>
+  <body>
+    <h1>Historial de accesos</h1>
+
+    {% if registros %}
+    <p>
+      Alumno: <strong>{{ registros[0].nombre }}</strong>
+      ({{ registros[0].matricula }})
+    </p>
+
+    <table border="1" cellpadding="5">
+      <tr>
+        <th>Fecha y hora</th>
+        <th>Tipo</th>
+        <th>Lugar</th>
+      </tr>
+      {% for r in registros %}
+      <tr>
+        <td>{{ r.fecha_hora }}</td>
+        <td>{{ r.tipo }}</td>
+        <td>{{ r.lugar }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p>No hay registros de acceso para este alumno.</p>
+    {% endif %}
+
+    <p><a href="{{ url_for('index') }}">Volver al listado de alumnos</a></p>
+  </body>
+</html>

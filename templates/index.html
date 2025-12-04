@@ -1,4 +1,3 @@
-<!-- templates/index.html -->
 <!DOCTYPE html>
 <html lang="es">
   <head>
@@ -8,7 +7,10 @@
   <body>
     <h1>Alumnos registrados</h1>
 
-    <p><a href="{{ url_for('nuevo_alumno') }}">Registrar nuevo alumno</a></p>
+    <p>
+      <a href="{{ url_for('scan_qr') }}">Escanear QR</a> |
+      <a href="{{ url_for('nuevo_alumno') }}">Registrar nuevo alumno</a>
+    </p>
 
     {% if alumnos %}
     <table border="1" cellpadding="5">
@@ -17,6 +19,8 @@
         <th>Nombre</th>
         <th>Carrera</th>
         <th>Semestre</th>
+        <th>QR</th>
+        <th>Acceso</th>
       </tr>
       {% for a in alumnos %}
       <tr>
@@ -24,6 +28,24 @@
         <td>{{ a.nombre }}</td>
         <td>{{ a.carrera }}</td>
         <td>{{ a.semestre }}°</td>
+        <td>
+          {% if a.qr_code %}
+          <img
+            src="{{ url_for('static', filename='qrcodes/' ~ a.qr_code) }}"
+            alt="QR {{ a.matricula }}"
+            width="100"
+          />
+          {% else %} Sin QR {% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('registrar_acceso', id_alumno=a.id_alumno) }}">
+            Registrar acceso
+          </a>
+          <br />
+          <a href="{{ url_for('historial_accesos', id_alumno=a.id_alumno) }}">
+            Ver historial
+          </a>
+        </td>
       </tr>
       {% endfor %}
     </table>
