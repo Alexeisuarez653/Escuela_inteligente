@@ -4,7 +4,7 @@ from config import get_connection
 def insertar_registro(id_alumno, tipo="ACCESO", lugar=None):
     """
     Inserta un registro de acceso en la bitácora.
-    tipo puede ser: 'ENTRADA', 'SALIDA', 'ACCESO', etc.
+    tipo puede ser: 'ENTRADA', 'SALIDA', 'ACCESO'.
     """
     conn = get_connection()
     cursor = conn.cursor()
@@ -22,7 +22,6 @@ def insertar_registro(id_alumno, tipo="ACCESO", lugar=None):
 def obtener_registros_por_alumno(id_alumno):
     """
     Devuelve todos los registros de un alumno específico.
-    (Lo usaremos después para ver el historial.)
     """
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)

@@ -8,15 +8,32 @@
   <body>
     <h1>Registrar nuevo alumno</h1>
 
+    {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
+    mensajes %}
+    <ul>
+      {% for categoria, mensaje in mensajes %}
+      <li
+        style="color: {% if categoria == 'error' %}red{% else %}green{% endif %};"
+      >
+        {{ mensaje }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %} {% endwith %}
     <form action="{{ url_for('nuevo_alumno') }}" method="post">
       <label>Matrícula:</label><br />
       <input type="text" name="matricula" required /><br /><br />
 
       <label>Nombre:</label><br />
       <input type="text" name="nombre" required /><br /><br />
-
       <label>Carrera:</label><br />
-      <input type="text" name="carrera" required /><br /><br />
+      <select name="carrera" required>
+        <option value="">-- Selecciona una carrera --</option>
+        {% for c in carreras %}
+        <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+      <br /><br />
 
       <label>Semestre:</label><br />
       <input

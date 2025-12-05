@@ -7,7 +7,22 @@
   <body>
     <h1>Alumnos registrados</h1>
 
+    <!-- Mensajes flash (éxito / error) -->
+    {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
+    mensajes %}
+    <ul>
+      {% for categoria, mensaje in mensajes %}
+      <li
+        style="color: {% if categoria == 'error' %}red{% else %}green{% endif %};"
+      >
+        {{ mensaje }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %} {% endwith %}
+
     <p>
+      <a href="{{ url_for('scan_qr') }}">Escanear QR</a> |
       <a href="{{ url_for('nuevo_alumno') }}">Registrar nuevo alumno</a>
     </p>
 
@@ -20,8 +35,7 @@
         <th>Semestre</th>
         <th>QR</th>
         <th>Último acceso</th>
-        <!-- 👈 nueva columna -->
-        <th>Acceso</th>
+        <th>Acciones</th>
       </tr>
       {% for a in alumnos %}
       <tr>
@@ -44,12 +58,21 @@
           {{ u.lugar }} ({{ u.tipo }}) {% else %} Sin registros {% endif %}
         </td>
         <td>
-          <a href="{{ url_for('registrar_acceso', id_alumno=a.id_alumno) }}">
-            Registrar acceso </a
-          ><br />
+          <!-- Registrar acceso manual (si conservas la ruta /acceso) -->
+          <br />
+          <!-- Ver historial -->
           <a href="{{ url_for('historial_accesos', id_alumno=a.id_alumno) }}">
             Ver historial
           </a>
+          <br /><br />
+          <!-- Eliminar alumno -->
+          <form
+            action="{{ url_for('eliminar_alumno_route', id_alumno=a.id_alumno) }}"
+            method="post"
+            onsubmit="return confirm('¿Seguro que quieres eliminar a este alumno?');"
+          >
+            <button type="submit">Eliminar</button>
+          </form>
         </td>
       </tr>
       {% endfor %}

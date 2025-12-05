@@ -42,3 +42,35 @@ def obtener_alumno_por_matricula(matricula):
     cursor.close()
     conn.close()
     return alumno  
+def eliminar_alumno(id_alumno):
+    conn = get_connection()
+    cursor = conn.cursor()
+    sql = "DELETE FROM alumnos WHERE id_alumno = %s"
+    cursor.execute(sql, (id_alumno,))
+    conn.commit()
+    cursor.close()
+    conn.close()
+def obtener_alumno_por_id(id_alumno):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = "SELECT * FROM alumnos WHERE id_alumno = %s"
+    cursor.execute(sql, (id_alumno,))
+    alumno = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return alumno
+def obtener_ultimo_registro_por_alumno(id_alumno):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = """
+        SELECT *
+        FROM registros
+        WHERE id_alumno = %s
+        ORDER BY fecha_hora DESC
+        LIMIT 1
+    """
+    cursor.execute(sql, (id_alumno,))
+    ultimo = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return ultimo
