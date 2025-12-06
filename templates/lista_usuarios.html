@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Usuarios validadores</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+  </head>
+  <body class="app-body">
+    <div class="container">
+      <div class="card-page">
+
+        {% set u = session.get('user') %}
+
+        <div class="page-header">
+          <div>
+            <div class="page-title">Usuarios del sistema</div>
+            <p class="subtitle">
+              Administra las cuentas que pueden validar accesos o gestionar alumnos.
+            </p>
+          </div>
+          {% if u %}
+          <div class="session-info">
+            Sesión: {{ u.usuario }} ({{ u.rol }}) ·
+            <a href="{{ url_for('index') }}">Volver al panel</a>
+          </div>
+          {% endif %}
+        </div>
+
+        {% with mensajes = get_flashed_messages(with_categories=True) %}
+          {% if mensajes %}
+          <div class="flash-container">
+            {% for categoria, mensaje in mensajes %}
+              <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+
+        {% if usuarios %}
+        <div class="table-card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Usuario</th>
+                  <th>Rol</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for udb in usuarios %}
+                <tr>
+                  <td>{{ udb.id_usuario }}</td>
+                  <td>{{ udb.usuario }}</td>
+                  <td>{{ udb.rol }}</td>
+                  <td>
+                    <div class="inline-actions">
+                      <a href="{{ url_for('editar_usuario', id_usuario=u.id_usuario) }}"
+   class="btn-pill-secondary">
+  Editar usuarios
+</a>
+                      {# aquí podrías luego agregar botón Eliminar usuario si quieres #}
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% else %}
+          <p class="text-muted">No hay usuarios registrados.</p>
+        {% endif %}
+      </div>
+    </div>
+  </body>
+</html>

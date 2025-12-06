@@ -4,7 +4,10 @@ from functools import wraps
 
 from models.usuarios_dao import (
     obtener_usuario_por_nombre,
-    crear_usuario
+    crear_usuario,
+    obtener_usuario_por_id,
+    actualizar_usuario,
+    obtener_todos_usuarios
 )
 from models.alumnos_dao import (
     obtener_todos_los_alumnos,
@@ -15,7 +18,9 @@ from models.alumnos_dao import (
     obtener_alumno_por_id,
     obtener_ultimo_registro_por_alumno,
     actualizar_foto_alumno,
-    obtener_alumnos_por_carrera
+    obtener_alumnos_por_carrera,
+    obtener_alumno_por_id,
+    actualizar_alumno
 )
 from models.registros_dao import( insertar_registro, 
 obtener_registros_por_alumno, 
@@ -89,9 +94,9 @@ def login():
             flash("Usuario o contraseña incorrectos.", "error")
             return redirect(url_for("login"))
 
-        # Guardamos datos mínimos en sesión
+        # Guarda TODO en la sesión
         session["user"] = {
-            "id": user["id_usuario"],
+            "id_usuario": user["id_usuario"],
             "usuario": user["usuario"],
             "rol": user["rol"],
         }
@@ -100,7 +105,6 @@ def login():
         return redirect(url_for("index"))
 
     return render_template("login.html")
-
 
 @app.route("/logout")
 def logout():
@@ -262,7 +266,7 @@ def nuevo_alumno():
         if foto_filename:
             actualizar_foto_alumno(id_alumno, foto_filename)
 
-        #Generar QR 
+        #Genera QR 
         qr_data = matricula
         img = qrcode.make(qr_data)
 
@@ -282,7 +286,7 @@ def nuevo_alumno():
 @app.route("/historial/<int:id_alumno>")
 def historial_accesos(id_alumno):
     registros = obtener_registros_por_alumno(id_alumno)
-    # Si no hay registros, igual se pasa la lista vacía
+ 
     return render_template("historial.html", registros=registros)
 @app.route("/scan")
 def scan_qr():
@@ -377,11 +381,10 @@ def exportar_qr(id_alumno):
     card_x = (page_w - card_w) / 2   
     card_y = (page_h - card_h) / 2  
 
-    # 4) Fondo de la tarjeta
-    c.setFillColorRGB(0.96, 0.98, 1.0)  # azul muy claro
+
+    c.setFillColorRGB(0.96, 0.98, 1.0)  
     c.roundRect(card_x, card_y, card_w, card_h, 6 * mm, stroke=0, fill=1)
 
-    # Borde suave
     c.setLineWidth(1)
     c.setStrokeColorRGB(0.80, 0.88, 0.98)
     c.roundRect(card_x, card_y, card_w, card_h, 6 * mm, stroke=1, fill=0)
@@ -468,5 +471,97 @@ def exportar_qr(id_alumno):
         download_name=filename,
         mimetype="application/pdf"
     )
+@app.route("/alumnos/<int:id_alumno>/editar", methods=["GET", "POST"])
+def editar_alumno(id_alumno):
+    user = session.get("user")
+    if not user or user["rol"] != "ADMIN":
+        return redirect(url_for("login"))
+
+    alumno = obtener_alumno_por_id(id_alumno)
+    if not alumno:
+        flash("Alumno no encontrado.", "error")
+        return redirect(url_for("index"))
+
+    if request.method == "POST":
+        matricula = request.form.get("matricula")
+        nombre    = request.form.get("nombre")
+        carrera   = request.form.get("carrera")
+        semestre  = request.form.get("semestre")
+
+        actualizar_alumno(id_alumno, matricula, nombre, carrera, semestre)
+        flash("Alumno actualizado correctamente.", "success")
+        return redirect(url_for("index"))
+
+    return render_template(
+        "editar_alumno.html",
+        alumno=alumno,
+        carreras=CARRERAS_OPCIONES
+    )
+@app.route("/usuarios/<int:id_usuario>/editar", methods=["GET", "POST"])
+def editar_usuario(id_usuario):
+    user = session.get("user")
+    if not user or user.get("rol") != "ADMIN":
+        flash("No tienes permisos para editar usuarios.", "error")
+        return redirect(url_for("login"))
+
+    # Cargamos el usuario a editar
+    usuario_db = obtener_usuario_por_id(id_usuario)
+    if not usuario_db:
+        flash("Usuario no encontrado.", "error")
+        return redirect(url_for("lista_usuarios"))   
+    if request.method == "POST":
+        usuario = request.form.get("usuario", "").strip()
+        password = request.form.get("password", "")
+        password2 = request.form.get("password2", "")
+
+        if not usuario:
+            flash("El nombre de usuario es obligatorio.", "error")
+            return redirect(url_for("editar_usuario", id_usuario=id_usuario))
+
+        if len(usuario) < 3:
+            flash("El usuario debe tener al menos 3 caracteres.", "error")
+            return redirect(url_for("editar_usuario", id_usuario=id_usuario))
+
+        existente = obtener_usuario_por_nombre(usuario)
+        if existente and existente["id_usuario"] != id_usuario:
+            flash("Ya existe otro usuario con ese nombre.", "error")
+            return redirect(url_for("editar_usuario", id_usuario=id_usuario))
+
+        password_hash = None
+        if password or password2:
+            if password != password2:
+                flash("Las contraseñas no coinciden.", "error")
+                return redirect(url_for("editar_usuario", id_usuario=id_usuario))
+            if len(password) < 6:
+                flash("La contraseña debe tener al menos 6 caracteres.", "error")
+                return redirect(url_for("editar_usuario", id_usuario=id_usuario))
+
+            password_hash = generate_password_hash(password)
+
+        actualizar_usuario(
+            id_usuario=id_usuario,
+            usuario=usuario,
+            password_hash=password_hash,   
+            rol=None,                  
+        )
+
+        flash("Usuario actualizado correctamente.", "success")
+        return redirect(url_for("lista_usuarios"))    
+
+    
+    return render_template(
+        "editar_usuario.html",
+        usuario_editar=usuario_db
+    )
+@app.route("/usuarios")
+def lista_usuarios():
+    user = session.get("user")
+    if not user or user.get("rol") != "ADMIN":
+        flash("No tienes permisos para gestionar usuarios.", "error")
+        return redirect(url_for("login"))
+
+    usuarios = obtener_todos_usuarios()
+    return render_template("lista_usuarios.html", usuarios=usuarios)
+
 if __name__ == "__main__":
     app.run(debug=True,host="0.0.0.0", port = 5001)

@@ -69,10 +69,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 if (a.foto_url && photoImg && photoWrapper) {
-                    photoImg.src = a.foto_url;
-                    photoWrapper.classList.add("show");
+                    // Evita problemas de caché al cambiar la imagen
+                    photoImg.src = a.foto_url + "?t=" + Date.now();
+
+                    photoWrapper.style.display = "block";
+
+                    // Reiniciar animación
+                    photoWrapper.classList.remove("photo-visible");
+                    void photoWrapper.offsetWidth;  // truco para reiniciar transición
+                    photoWrapper.classList.add("photo-visible");
                 } else if (photoWrapper) {
-                    photoWrapper.classList.remove("show");
+                    photoWrapper.classList.remove("photo-visible");
+                    photoWrapper.style.display = "none";
                 }
 
                 setTimeout(() => {

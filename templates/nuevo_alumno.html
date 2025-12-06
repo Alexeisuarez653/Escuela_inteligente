@@ -1,60 +1,109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <title>Nuevo alumno</title>
+    <title>Registrar nuevo alumno</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
   </head>
   <body>
-    <h1>Registrar nuevo alumno</h1>
+    <div class="container">
+      <div class="card-page">
+        {% set u = session.get('user') %}
 
-    {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
-    mensajes %}
-    <ul>
-      {% for categoria, mensaje in mensajes %}
-      <li
-        style="color: {% if categoria == 'error' %}red{% else %}green{% endif %};"
-      >
-        {{ mensaje }}
-      </li>
-      {% endfor %}
-    </ul>
-    {% endif %} {% endwith %}
+        <!-- Encabezado -->
+        <div class="page-header">
+          <div>
+            <div class="page-title">Registrar nuevo alumno</div>
+            <p class="subtitle">
+              Ingresa los datos del alumno para generar su código QR de acceso.
+            </p>
+          </div>
+          {% if u %}
+          <div class="session-info">
+            Sesión: {{ u.usuario }} ({{ u.rol }}) ·
+            <a href="{{ url_for('index') }}">Volver al panel</a>
+          </div>
+          {% endif %}
+        </div>
 
-    <form
-      action="{{ url_for('nuevo_alumno') }}"
-      method="post"
-      enctype="multipart/form-data"
-    >
-      <label>Matrícula:</label><br />
-      <input type="text" name="matricula" required /><br /><br />
+        <!-- Mensajes flash -->
+        {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
+        mensajes %}
+        <div class="flash-container">
+          {% for categoria, mensaje in mensajes %}
+          <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
 
-      <label>Nombre:</label><br />
-      <input type="text" name="nombre" required /><br /><br />
+        <!-- Formulario -->
+        <form
+          action="{{ url_for('nuevo_alumno') }}"
+          method="post"
+          enctype="multipart/form-data"
+          class="form-grid"
+        >
+          <!-- Matrícula -->
+          <div class="form-group">
+            <label for="matricula">Matrícula</label>
+            <input id="matricula" type="text" name="matricula" required />
+          </div>
 
-      <label>Carrera:</label><br />
-      <select name="carrera" required>
-        <option value="">-- Selecciona una carrera --</option>
-        {% for c in carreras %}
-        <option value="{{ c }}">{{ c }}</option>
-        {% endfor %}
-      </select>
-      <br /><br />
+          <!-- Nombre -->
+          <div class="form-group">
+            <label for="nombre">Nombre completo</label>
+            <input id="nombre" type="text" name="nombre" required />
+          </div>
 
-      <label>Semestre:</label><br />
-      <input
-        type="number"
-        name="semestre"
-        min="1"
-        max="8"
-        required
-      /><br /><br />
+          <!-- Carrera -->
+          <div class="form-group">
+            <label for="carrera">Carrera</label>
+            <select id="carrera" name="carrera" required>
+              <option value="">-- Selecciona una carrera --</option>
+              {% for c in carreras %}
+              <option value="{{ c }}">{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
 
-      <label>Foto del alumno (JPG o PNG):</label><br />
-      <input type="file" name="foto" accept=".jpg,.jpeg,.png" /><br /><br />
+          <!-- Semestre -->
+          <div class="form-group form-group-sm">
+            <label for="semestre">Semestre</label>
+            <input
+              id="semestre"
+              type="number"
+              name="semestre"
+              min="1"
+              max="8"
+              required
+            />
+          </div>
 
-      <button type="submit">Guardar</button>
-    </form>
+          <!-- Foto -->
+          <div class="form-group">
+            <label for="foto">Foto del alumno (JPG o PNG)</label>
+            <input id="foto" type="file" name="foto" accept=".jpg,.jpeg,.png" />
+            <p class="field-hint">
+              Opcional, pero recomendada para validar visualmente la identidad.
+            </p>
+          </div>
 
-    <p><a href="{{ url_for('index') }}">Volver al listado</a></p>
+          <!-- Botones -->
+          <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="btn-secondary">
+              Cancelar
+            </a>
+            <button type="submit" class="btn-primary">Guardar alumno</button>
+          </div>
+        </form>
+
+        <p class="page-footer-note">
+          Los alumnos registrados podrán acceder usando su código QR asignado.
+        </p>
+      </div>
+    </div>
   </body>
 </html>

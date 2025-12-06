@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Editar usuario validador</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container container--center">
+      <div class="card-page card-page--narrow">
+        {% set u = session.get('user') %}
+
+        <div class="page-header">
+          <div>
+            <div class="page-title">Editar usuario validador</div>
+            <p class="subtitle">
+              Actualiza las credenciales del usuario validador.
+            </p>
+          </div>
+
+          {% if u %}
+          <div class="session-info">
+            Sesión: {{ u.usuario }} ({{ u.rol }}) ·
+            <a href="{{ url_for('index') }}">Volver al panel</a>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Flash messages -->
+        {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
+        mensajes %}
+        <div class="flash-container">
+          {% for categoria, mensaje in mensajes %}
+          <div class="flash flash-{{ categoria }} flash-animated">
+            {{ mensaje }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <!-- Formulario -->
+        <form method="post" class="form">
+          <!-- Usuario -->
+          <div class="form-group">
+            <label for="usuario">Nombre de usuario</label>
+            <input
+              type="text"
+              id="usuario"
+              name="usuario"
+              class="input-text"
+              value="{{ usuario_editar.usuario }}"
+              required
+            />
+          </div>
+
+          <!-- Contraseña -->
+          <div class="form-group">
+            <label for="password">
+              Contraseña
+              <span class="helper-text-inline"
+                >(dejar en blanco para no cambiarla)</span
+              >
+            </label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="input-text"
+              placeholder="Nueva contraseña (opcional)"
+            />
+            <p class="helper-text">
+              Debe tener al menos 6 caracteres si se cambia.
+            </p>
+          </div>
+
+          <!-- Confirmación -->
+          <div class="form-group">
+            <label for="password2"
+              >Confirmar contraseña (si la cambiaste)</label
+            >
+            <input
+              type="password"
+              id="password2"
+              name="password2"
+              class="input-text"
+              placeholder="Confirmación de contraseña"
+            />
+          </div>
+
+          <!-- Rol -->
+          <div class="form-group">
+            <label>Rol asignado</label>
+            <div class="badge-role">
+              <span class="dot"></span>
+              VALIDADOR
+            </div>
+            <input type="hidden" name="rol" value="VALIDADOR" />
+          </div>
+
+          <!-- Botones -->
+          <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="btn-ghost"> Cancelar </a>
+            <button type="submit" class="btn-primary">Guardar cambios</button>
+          </div>
+        </form>
+
+        <p class="footer-note">
+          Si cambias la contraseña, el usuario deberá iniciar sesión nuevamente.
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

@@ -96,3 +96,28 @@ def obtener_alumnos_por_carrera(carrera):
     cursor.close()
     conn.close()
     return rows
+def obtener_alumno_por_id(id_alumno):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = "SELECT * FROM alumnos WHERE id_alumno = %s"
+    cursor.execute(sql, (id_alumno,))
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return row
+def actualizar_alumno(id_alumno, matricula, nombre, carrera, semestre):
+    conn = get_connection()
+    cursor = conn.cursor()
+    sql = """
+        UPDATE alumnos
+        SET matricula = %s,
+            nombre    = %s,
+            carrera   = %s,
+            semestre  = %s
+        WHERE id_alumno = %s
+    """
+    valores = (matricula, nombre, carrera, semestre, id_alumno)
+    cursor.execute(sql, valores)
+    conn.commit()
+    cursor.close()
+    conn.close()

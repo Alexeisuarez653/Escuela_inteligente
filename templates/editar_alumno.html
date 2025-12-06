@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>
+      {% if alumno %}Editar alumno{% else %}Registrar nuevo alumno{% endif %}
+    </title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="card-page">
+        {% set u = session.get('user') %}
+
+        <!-- Encabezado -->
+        <div class="page-header">
+          <div>
+            <div class="page-title">
+              {% if alumno %} Editar alumno {% else %} Registrar nuevo alumno {%
+              endif %}
+            </div>
+            <p class="subtitle">
+              {% if alumno %} Actualiza los datos del alumno y su información de
+              acceso. {% else %} Ingresa los datos del alumno para generar su
+              código QR de acceso. {% endif %}
+            </p>
+          </div>
+          {% if u %}
+          <div class="session-info">
+            Sesión: {{ u.usuario }} ({{ u.rol }}) ·
+            <a href="{{ url_for('index') }}">Volver al panel</a>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Mensajes flash -->
+        {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
+        mensajes %}
+        <div class="flash-container">
+          {% for categoria, mensaje in mensajes %}
+          <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
+
+        <!-- Formulario -->
+        <form
+          action="{% if alumno %}
+                     {{ url_for('editar_alumno', id_alumno=alumno.id_alumno) }}
+                   {% else %}
+                     {{ url_for('nuevo_alumno') }}
+                   {% endif %}"
+          method="post"
+          enctype="multipart/form-data"
+          class="form-grid"
+        >
+          <!-- Matrícula -->
+          <div class="form-group">
+            <label for="matricula">Matrícula</label>
+            <input
+              id="matricula"
+              type="text"
+              name="matricula"
+              value="{{ alumno.matricula if alumno else '' }}"
+              required
+            />
+          </div>
+
+          <!-- Nombre -->
+          <div class="form-group">
+            <label for="nombre">Nombre completo</label>
+            <input
+              id="nombre"
+              type="text"
+              name="nombre"
+              value="{{ alumno.nombre if alumno else '' }}"
+              required
+            />
+          </div>
+
+          <!-- Carrera -->
+          <div class="form-group">
+            <label for="carrera">Carrera</label>
+            <select id="carrera" name="carrera" required>
+              <option value="">-- Selecciona una carrera --</option>
+              {% for c in carreras %}
+              <option
+                value="{{ c }}"
+                {%
+                if
+                alumno
+                and
+                alumno.carrera=""
+                ="c"
+                %}selected{%
+                endif
+                %}
+              >
+                {{ c }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Semestre -->
+          <div class="form-group form-group-sm">
+            <label for="semestre">Semestre</label>
+            <input
+              id="semestre"
+              type="number"
+              name="semestre"
+              min="1"
+              max="8"
+              value="{{ alumno.semestre if alumno else '' }}"
+              required
+            />
+          </div>
+
+          <!-- Foto -->
+          <div class="form-group">
+            <label for="foto">
+              Foto del alumno (JPG o PNG) {% if alumno and alumno.foto %}
+              <span class="text-muted"> · Ya tiene una foto cargada</span>
+              {% endif %}
+            </label>
+            <input id="foto" type="file" name="foto" accept=".jpg,.jpeg,.png" />
+            <p class="field-hint">
+              Opcional, pero recomendada para validar visualmente la identidad.
+              {% if alumno and alumno.foto %} Si subes una nueva foto,
+              reemplazará la actual. {% endif %}
+            </p>
+          </div>
+
+          <!-- Botones -->
+          <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="btn-secondary">
+              Cancelar
+            </a>
+            <button type="submit" class="btn-primary">
+              {% if alumno %}Guardar cambios{% else %}Guardar alumno{% endif %}
+            </button>
+          </div>
+        </form>
+
+        <p class="page-footer-note">
+          {% if alumno %} Los cambios se verán reflejados inmediatamente en el
+          panel y en el historial de accesos. {% else %} Los alumnos registrados
+          podrán acceder usando su código QR asignado. {% endif %}
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

@@ -157,9 +157,6 @@ tbody tr:hover {
   background-color: #f9fafb;
 }
 
-td img {
-  border-radius: 10px;
-}
 
 .btn-small {
   padding: 4px 9px;
@@ -360,23 +357,25 @@ page-actions {
 
 }
 
-
-.qr-img {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
+.avatar-img {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
 }
 
-@media (max-width: 768px) {
-  .qr-img {
-    width: 60px;
-    height: 60px;
-  }
+.qr-img {
+  width: 64px !important;
+  height: 64px !important;
+  object-fit: contain;
+  display: block;
+}
 
-  .avatar-img {
-    width: 60px;
-    height: 60px;
-  }
+
+.table-card td {
+  vertical-align: middle;
 }
 
 .btn-pill-secondary {
@@ -501,19 +500,12 @@ page-actions {
 }
 
 .scan-photo-wrapper {
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid #e5e7eb;
-  display: none;
-  align-items: center;
-  gap: 12px;
   opacity: 0;
   transform: translateY(4px);
   transition: opacity 0.25s ease-out, transform 0.25s ease-out;
 }
 
-.scan-photo-wrapper.show {
-  display: flex;
+.scan-photo-wrapper.photo-visible {
   opacity: 1;
   transform: translateY(0);
 }
@@ -1080,4 +1072,149 @@ page-actions {
   .table-wrapper table tbody td {
     font-size: 0.78rem;
   }
+}
+
+/* ================== ANALÍTICAS ================== */
+
+.analytics-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.stat-card {
+  background: #f9fafb;
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.stat-foot {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.analytics-panel {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #111827;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.panel-subtitle {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+}
+
+/* tabla pequeña del top alumnos */
+
+.table-card-small {
+  margin-top: 0.5rem;
+}
+
+.table-compact {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.table-compact thead th {
+  text-align: left;
+  padding: 0.5rem 0.25rem;
+  color: #6b7280;
+  font-weight: 600;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.table-compact tbody td {
+  padding: 0.55rem 0.25rem;
+  border-bottom: 1px solid #f3f4f6;
+  color: #111827;
+}
+
+.table-compact tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table-compact tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.text-right {
+  text-align: right;
+}
+
+
+@media (max-width: 900px) {
+  .analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analytics-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-wrapper {
+    min-height: 200px;
+  }
+}
+.page-actions--split {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.page-actions-main,
+.page-actions-secondary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
