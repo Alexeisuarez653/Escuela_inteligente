@@ -1,4 +1,4 @@
-# models/alumnos_dao.py
+
 from config import get_connection
 
 def obtener_todos_los_alumnos():
@@ -74,3 +74,25 @@ def obtener_ultimo_registro_por_alumno(id_alumno):
     cursor.close()
     conn.close()
     return ultimo
+def actualizar_foto_alumno(id_alumno, foto_filename):
+    conn = get_connection()
+    cursor = conn.cursor()
+    sql = "UPDATE alumnos SET foto = %s WHERE id_alumno = %s"
+    cursor.execute(sql, (foto_filename, id_alumno))
+    conn.commit()
+    cursor.close()
+    conn.close()
+def obtener_alumnos_por_carrera(carrera):
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = """
+        SELECT *
+        FROM alumnos
+        WHERE carrera = %s
+        ORDER BY nombre
+    """
+    cursor.execute(sql, (carrera,))
+    rows = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return rows

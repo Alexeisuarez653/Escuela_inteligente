@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Analíticas de accesos</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <h1>Analíticas de accesos</h1>
+
+    {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
+    mensajes %}
+    <ul>
+      {% for categoria, mensaje in mensajes %}
+      <li
+        style="color: {% if categoria == 'error' %}red{% else %}green{% endif %};"
+      >
+        {{ mensaje }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %} {% endwith %}
+
+    <p>
+      Sesión: {{ session.get('user').usuario }} ({{ session.get('user').rol }})
+      |
+      <a href="{{ url_for('index') }}">Volver al listado</a>
+    </p>
+
+    <h2>Resumen de hoy</h2>
+    <ul>
+      <li><strong>Total de accesos hoy:</strong> {{ total_accesos_hoy }}</li>
+      <li>
+        <strong>Alumnos distintos que ingresaron hoy:</strong> {{ alumnos_hoy }}
+      </li>
+    </ul>
+
+    <h2>Accesos por día (últimos 7 días)</h2>
+    <canvas id="graficaDias" width="600" height="250"></canvas>
+
+    <h2>Top 5 alumnos con más accesos (últimos 7 días)</h2>
+    {% if top_alumnos %}
+    <table border="1" cellpadding="5">
+      <tr>
+        <th>Matrícula</th>
+        <th>Nombre</th>
+        <th>Total accesos</th>
+      </tr>
+      {% for a in top_alumnos %}
+      <tr>
+        <td>{{ a.matricula }}</td>
+        <td>{{ a.nombre }}</td>
+        <td>{{ a.total }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p>No hay registros suficientes para mostrar el top.</p>
+    {% endif %}
+
+    <script>
+      const labelsDias = {{ labels_dias | tojson }};
+      const valoresDias = {{ valores_dias | tojson }};
+
+      const ctx = document.getElementById("graficaDias").getContext("2d");
+
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labelsDias,
+          datasets: [
+            {
+              label: "Accesos por día",
+              data: valoresDias,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                precision: 0,
+              },
+            },
+          },
+        },
+      });
+    </script>
+  </body>
+</html>

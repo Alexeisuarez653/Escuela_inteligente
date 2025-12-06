@@ -1,4 +1,4 @@
-# models/registros_dao.py
+
 from config import get_connection
 
 def insertar_registro(id_alumno, tipo="ACCESO", lugar=None):
@@ -62,3 +62,67 @@ def obtener_ultimos_registros():
 
     ultimos = {fila["id_alumno"]: fila for fila in filas}
     return ultimos
+def contar_accesos_hoy():
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = """
+        SELECT
+            COUNT(*) AS total_accesos,
+            COUNT(DISTINCT id_alumno) AS alumnos_distintos
+        FROM registros
+        WHERE DATE(fecha_hora) = CURDATE()
+    """
+    cursor.execute(sql)
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return row or {"total_accesos": 0, "alumnos_distintos": 0}
+
+
+def accesos_por_dia_ultimos(dias=7):
+    """
+    Devuelve una lista de filas: {dia, total}
+    con los accesos por día de los últimos N días (incluyendo hoy).
+    """
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = """
+        SELECT
+            DATE(fecha_hora) AS dia,
+            COUNT(*) AS total
+        FROM registros
+        WHERE fecha_hora >= (CURDATE() - INTERVAL %s DAY)
+        GROUP BY DATE(fecha_hora)
+        ORDER BY dia
+    """
+    cursor.execute(sql, (dias,))
+    rows = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return rows
+
+
+def top_alumnos_ultimos_dias(dias=7, limite=5):
+    """
+    Top alumnos con más accesos en los últimos N días.
+    """
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = """
+        SELECT
+            a.id_alumno,
+            a.nombre,
+            a.matricula,
+            COUNT(*) AS total
+        FROM registros r
+        JOIN alumnos a ON a.id_alumno = r.id_alumno
+        WHERE r.fecha_hora >= (CURDATE() - INTERVAL %s DAY)
+        GROUP BY a.id_alumno, a.nombre, a.matricula
+        ORDER BY total DESC
+        LIMIT %s
+    """
+    cursor.execute(sql, (dias, limite))
+    rows = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return rows

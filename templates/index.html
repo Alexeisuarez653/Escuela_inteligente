@@ -3,82 +3,178 @@
   <head>
     <meta charset="UTF-8" />
     <title>Listado de alumnos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
   </head>
-  <body>
-    <h1>Alumnos registrados</h1>
+  <body class="app-body">
+    <div class="container">
+      <div class="card-page">
+        {% set u = session.get('user') %}
 
-    <!-- Mensajes flash (éxito / error) -->
-    {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
-    mensajes %}
-    <ul>
-      {% for categoria, mensaje in mensajes %}
-      <li
-        style="color: {% if categoria == 'error' %}red{% else %}green{% endif %};"
-      >
-        {{ mensaje }}
-      </li>
-      {% endfor %}
-    </ul>
-    {% endif %} {% endwith %}
+        <div class="page-header">
+          <div>
+            <div class="page-title">Alumnos registrados</div>
+            <div class="page-subtitle">
+              Gestión de alumnos y control de accesos.
+            </div>
+          </div>
+          {% if u %}
+          <div class="session-info">
+            Sesión: {{ u.usuario }} ({{ u.rol }}) ·
+            <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+          </div>
+          {% endif %}
+        </div>
 
-    <p>
-      <a href="{{ url_for('scan_qr') }}">Escanear QR</a> |
-      <a href="{{ url_for('nuevo_alumno') }}">Registrar nuevo alumno</a>
-    </p>
+        {% with mensajes = get_flashed_messages(with_categories=True) %}
+          {% if mensajes %}
+          <ul class="flash-list">
+            {% for categoria, mensaje in mensajes %}
+            <li class="flash flash-{{ categoria }}">{{ mensaje }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        {% endwith %}
 
-    {% if alumnos %}
-    <table border="1" cellpadding="5">
-      <tr>
-        <th>Matrícula</th>
-        <th>Nombre</th>
-        <th>Carrera</th>
-        <th>Semestre</th>
-        <th>QR</th>
-        <th>Último acceso</th>
-        <th>Acciones</th>
-      </tr>
-      {% for a in alumnos %}
-      <tr>
-        <td>{{ a.matricula }}</td>
-        <td>{{ a.nombre }}</td>
-        <td>{{ a.carrera }}</td>
-        <td>{{ a.semestre }}°</td>
-        <td>
-          {% if a.qr_code %}
-          <img
-            src="{{ url_for('static', filename='qrcodes/' ~ a.qr_code) }}"
-            alt="QR {{ a.matricula }}"
-            width="100"
-          />
-          {% else %} Sin QR {% endif %}
-        </td>
-        <td>
-          {% set u = ultimos.get(a.id_alumno) %} {% if u %} {{ u.fecha_hora
-          }}<br />
-          {{ u.lugar }} ({{ u.tipo }}) {% else %} Sin registros {% endif %}
-        </td>
-        <td>
-          <!-- Registrar acceso manual (si conservas la ruta /acceso) -->
-          <br />
-          <!-- Ver historial -->
-          <a href="{{ url_for('historial_accesos', id_alumno=a.id_alumno) }}">
-            Ver historial
-          </a>
-          <br /><br />
-          <!-- Eliminar alumno -->
-          <form
-            action="{{ url_for('eliminar_alumno_route', id_alumno=a.id_alumno) }}"
-            method="post"
-            onsubmit="return confirm('¿Seguro que quieres eliminar a este alumno?');"
+        {% if u and u.rol == 'ADMIN' %}
+          <div class="page-actions">
+            <a href="{{ url_for('scan_qr') }}" class="btn-secondary">Escanear QR</a>
+            <a href="{{ url_for('nuevo_alumno') }}" class="btn-primary">
+              Registrar nuevo alumno
+            </a>
+            <a href="{{ url_for('nuevo_usuario') }}" class="btn-secondary">
+              Crear usuario validador
+            </a>
+            <a href="{{ url_for('analiticas') }}" class="btn-ghost">Ver analíticas</a>
+          </div>
+        {% else %}
+          <div class="page-actions">
+            <a href="{{ url_for('scan_qr') }}" class="btn-primary">Escanear QR</a>
+          </div>
+        {% endif %}
+
+        {# ================== FILTRO POR CARRERA ================== #}
+        {% if u and u.rol == 'ADMIN' %}
+        <form method="get" class="filter-bar">
+          <label for="carrera" class="filter-label">Filtrar por carrera:</label>
+          <select
+            name="carrera"
+            id="carrera"
+            class="filter-select"
+            onchange="this.form.submit()"
           >
-            <button type="submit">Eliminar</button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </table>
-    {% else %}
-    <p>No hay alumnos registrados.</p>
-    {% endif %}
+            <option value="">Todas las carreras</option>
+            {% for c in carreras %}
+              <option
+                value="{{ c }}"
+                {% if carrera_sel == c %}selected{% endif %}
+              >
+                {{ c }}
+              </option>
+            {% endfor %}
+          </select>
+        </form>
+        {% endif %}
+
+        {# ================== TABLA DE ALUMNOS ================== #}
+        {% if u and u.rol == 'ADMIN' %}
+          {% if alumnos %}
+          <div class="table-card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Matrícula</th>
+                    <th>Nombre</th>
+                    <th>Carrera</th>
+                    <th>Sem.</th>
+                    <th>Foto</th>
+                    <th>QR</th>
+                    <th>Último acceso</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for a in alumnos %}
+                  <tr>
+                    <td>{{ a.matricula }}</td>
+                    <td>{{ a.nombre }}</td>
+                    <td>{{ a.carrera }}</td>
+                    <td>{{ a.semestre }}°</td>
+
+                    <td>
+                      {% if a.foto %}
+                      <img
+                        src="{{ url_for('ver_foto', filename=a.foto) }}"
+                        alt="Foto {{ a.nombre }}"
+                        class="avatar-img"
+                      />
+                      {% else %}
+                      <span class="text-muted">Sin foto</span>
+                      {% endif %}
+                    </td>
+
+                    <td>
+                      {% if a.qr_code %}
+                      <img
+                        src="{{ url_for('static', filename='qrcodes/' ~ a.qr_code) }}"
+                        alt="QR {{ a.matricula }}"
+                        class="qr-img"
+                      />
+                      {% else %}
+                      <span class="text-muted">Sin QR</span>
+                      {% endif %}
+                    </td>
+
+                    <td>
+                      {% set ureg = ultimos.get(a.id_alumno) %}
+                      {% if ureg %}
+                      <div class="cell-main">{{ ureg.fecha_hora }}</div>
+                      <div class="cell-sub">
+                        {{ ureg.lugar }} ({{ ureg.tipo }})
+                      </div>
+                      {% else %}
+                      <span class="text-muted">Sin registros</span>
+                      {% endif %}
+                    </td>
+
+                    <td>
+                      <div class="inline-actions">
+                        <a
+                          href="{{ url_for('historial_accesos', id_alumno=a.id_alumno) }}"
+                          class="link-sm"
+                        >
+                          Ver historial
+                        </a>
+                        <form
+                          action="{{ url_for('eliminar_alumno_route', id_alumno=a.id_alumno) }}"
+                          method="post"
+                          onsubmit="return confirm('¿Seguro que deseas eliminar a este alumno?');"
+                        >
+                          <button type="submit" class="btn-pill-danger">
+                            Eliminar
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {% else %}
+          <p class="text-muted">No hay alumnos registrados.</p>
+          {% endif %}
+        {% else %}
+        <p class="text-muted">
+          No tienes permisos para ver el listado de alumnos.
+        </p>
+        {% endif %}
+      </div>
+    </div>
   </body>
 </html>

@@ -1,77 +1,60 @@
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Escanear QR</title>
-    <!-- Libreria html5-qrcode desde CDN -->
-    <script src="https://unpkg.com/html5-qrcode"></script>
-  </head>
-  <body>
-    <h1>Escanear QR de alumno</h1>
+<head>
+  <meta charset="UTF-8" />
+  <title>Escanear QR de alumno</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body class="app-body">
+  <div class="page-shell">
+    <div class="card-page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Escanear QR de alumno</div>
+          <div class="page-subtitle">
+            Usa la cámara para validar la identidad del alumno.
+          </div>
+        </div>
+        <div>
+          <a href="{{ url_for('index') }}" class="link-sm">Volver al listado</a>
+        </div>
+      </div>
 
-    <p><a href="{{ url_for('index') }}">Volver al listado</a></p>
+      {# Contenedor del escáner #}
+      <div id="reader" class="qr-reader-container"></div>
 
-    <div id="reader" style="width: 300px"></div>
+      {# Resultado + foto #}
+      <div class="card-page" style="padding: 12px 16px; box-shadow: none; border: 1px solid #e5e7eb;">
+        <div class="page-subtitle" style="margin-bottom: 4px;">Resultado</div>
+        <div id="scan-result" style="font-size: 0.9rem; margin-bottom: 8px;">
+          Aún no se ha escaneado ningún código.
+        </div>
 
-    <h2>Resultado</h2>
-    <pre id="resultado"></pre>
+        <div id="scan-photo-wrapper" style="display: none; margin-top: 8px;">
+          <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 4px;">
+            Foto registrada del alumno:
+          </div>
+          <img
+            id="scan-photo"
+            src=""
+            alt="Foto del alumno"
+            style="max-width: 140px; border-radius: 8px; border: 1px solid #e5e7eb;"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
 
-    <script>
-      const resultado = document.getElementById("resultado");
+  {# Librería del lector #}
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
-      function onScanSuccess(decodedText, decodedResult) {
-        // Evitar múltiples envíos si escanea varias veces muy rápido
-        html5QrcodeScanner.clear().catch((err) => console.error(err));
+  {# Solo dejamos la URL de la API como variable global #}
+  <script>
+    const SCAN_API_URL = "{{ url_for('api_scan') }}";
+  </script>
 
-        resultado.textContent =
-          "QR leído: " + decodedText + "\nRegistrando acceso...";
-
-        fetch("{{ url_for('api_scan') }}", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ matricula: decodedText }),
-        })
-          .then((resp) => resp.json())
-          .then((data) => {
-            if (data.ok) {
-              resultado.textContent =
-                "Se agregó correctamente. " +
-                data.message +
-                "\n\n" +
-                "Alumno: " +
-                data.alumno.nombre +
-                "\n" +
-                "Matrícula: " +
-                data.alumno.matricula +
-                "\n" +
-                "Carrera: " +
-                data.alumno.carrera +
-                "\n" +
-                "Semestre: " +
-                data.alumno.semestre +
-                "°";
-            } else {
-              resultado.textContent =
-                "x" + (data.message || "Error desconocido");
-            }
-          })
-          .catch((err) => {
-            console.error(err);
-            resultado.textContent =
-              "x, por algún error al comunicarse con el servidor";
-          });
-      }
-
-      function onScanError(errorMessage) {}
-
-      const html5QrcodeScanner = new Html5QrcodeScanner(
-        "reader",
-        { fps: 10, qrbox: 250 },
-        /* verbose= */ false
-      );
-      html5QrcodeScanner.render(onScanSuccess, onScanError);
-    </script>
-  </body>
+  {# Nuestro JS separado #}
+  <script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+</body>
 </html>
