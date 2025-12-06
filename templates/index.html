@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
   <head>
@@ -14,6 +15,7 @@
       <div class="card-page">
         {% set u = session.get('user') %}
 
+      
         <div class="page-header">
           <div>
             <div class="page-title">Alumnos registrados</div>
@@ -29,15 +31,18 @@
           {% endif %}
         </div>
 
-        {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
-        mensajes %}
-        <ul class="flash-list">
-          {% for categoria, mensaje in mensajes %}
-          <li class="flash flash-{{ categoria }}">{{ mensaje }}</li>
-          {% endfor %}
-        </ul>
-        {% endif %} {% endwith %} {# ===== ACCIONES SEGÚN ROL ===== #} {% if u
-        and u.rol == 'ADMIN' %}
+
+        {% with mensajes = get_flashed_messages(with_categories=True) %}
+          {% if mensajes %}
+          <ul class="flash-list">
+            {% for categoria, mensaje in mensajes %}
+            <li class="flash flash-{{ categoria }}">{{ mensaje }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        {% endwith %}
+
+        {% if u and u.rol == 'ADMIN' %}
         <div class="page-actions page-actions--split">
           <div class="page-actions-main">
             <a href="{{ url_for('nuevo_alumno') }}" class="btn-primary">
@@ -65,7 +70,10 @@
             Escanear QR
           </a>
         </div>
-        {% endif %} {% if u and u.rol == 'ADMIN' %}
+        {% endif %}
+
+        <!-- FILTRO POR CARRERA (solo admin) -->
+        {% if u and u.rol == 'ADMIN' %}
         <form method="get" action="{{ url_for('index') }}" class="filter-form">
           <label for="carrera" class="filter-label">Filtrar por carrera:</label>
           <select
@@ -75,127 +83,129 @@
             onchange="this.form.submit()"
           >
             <option value="">Todas las carreras</option>
-{% for c in carreras %}
-  <option value="{{ c }}" {% if carrera_sel == c %}selected{% endif %}>
-    {{ c }}
-  </option>
-{% endfor %}
-</select>
+            {% for c in carreras %}
+            <option value="{{ c }}" {% if carrera_sel == c %}selected{% endif %}>
+              {{ c }}
+            </option>
+            {% endfor %}
           </select>
         </form>
-        {% endif %} {% if u and u.rol ==
-        'ADMIN' %} {% if alumnos %}
-        <div class="table-card">
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Matrícula</th>
-                  <th>Nombre</th>
-                  <th>Carrera</th>
-                  <th>Sem.</th>
-                  <th>Foto</th>
-                  <th>QR</th>
-                  <th>Último acceso</th>
-                  <th>Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for a in alumnos %}
-                <tr>
-                  <td>{{ a.matricula }}</td>
-                  <td>{{ a.nombre }}</td>
-                  <td>{{ a.carrera }}</td>
-                  <td>{{ a.semestre }}°</td>
+        {% endif %}
 
-                  <td>
-                    {% if a.foto %}
-                    <img
-                      src="{{ url_for('ver_foto', filename=a.foto) }}"
-                      alt="Foto {{ a.nombre }}"
-                      class="avatar-img"
-                    />
-                    {% else %}
-                    <span class="text-muted">Sin foto</span>
-                    {% endif %}
-                  </td>
+        {% if u and u.rol == 'ADMIN' %}
+          {% if alumnos %}
+          <div class="table-card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Matrícula</th>
+                    <th>Nombre</th>
+                    <th>Carrera</th>
+                    <th>Sem.</th>
+                    <th>Foto</th>
+                    <th>QR</th>
+                    <th>Último acceso</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for a in alumnos %}
+                  <tr>
+                    <td>{{ a.matricula }}</td>
+                    <td>{{ a.nombre }}</td>
+                    <td>{{ a.carrera }}</td>
+                    <td>{{ a.semestre }}°</td>
 
-                  <td>
-                    {% if a.qr_code %}
-                    <img
-                      src="{{ url_for('static', filename='qrcodes/' ~ a.qr_code) }}"
-                      alt="QR {{ a.matricula }}"
-                      class="qr-img"
-                    />
-                    {% else %}
-                    <span class="text-muted">Sin QR</span>
-                    {% endif %}
-                  </td>
+                    <td>
+                      {% if a.foto %}
+                      <img
+                        src="{{ url_for('ver_foto', filename=a.foto) }}"
+                        alt="Foto {{ a.nombre }}"
+                        class="avatar-img"
+                      />
+                      {% else %}
+                      <span class="text-muted">Sin foto</span>
+                      {% endif %}
+                    </td>
 
-                  <td>
-                    {% set ureg = ultimos.get(a.id_alumno) %} {% if ureg %}
-                    <div class="cell-main">{{ ureg.fecha_hora }}</div>
-                    <div class="cell-sub">
-                      {{ ureg.lugar }} ({{ ureg.tipo }})
-                    </div>
-                    {% else %}
-                    <span class="text-muted">Sin registros</span>
-                    {% endif %}
-                  </td>
+                    <td>
+                      {% if a.qr_code %}
+                      <img
+                        src="{{ url_for('static', filename='qrcodes/' ~ a.qr_code) }}"
+                        alt="QR {{ a.matricula }}"
+                        class="qr-img"
+                      />
+                      {% else %}
+                      <span class="text-muted">Sin QR</span>
+                      {% endif %}
+                    </td>
 
-                  <td>
-                    <div class="inline-actions">
-                      <a
-                        href="{{ url_for('historial_accesos', id_alumno=a.id_alumno) }}"
-                        class="link-sm"
-                      >
-                        Ver historial
-                      </a>
+                    <td>
+                      {% set ureg = ultimos.get(a.id_alumno) %}
+                      {% if ureg %}
+                      <div class="cell-main">{{ ureg.fecha_hora }}</div>
+                      <div class="cell-sub">
+                        {{ ureg.lugar }} ({{ ureg.tipo }})
+                      </div>
+                      {% else %}
+                      <span class="text-muted">Sin registros</span>
+                      {% endif %}
+                    </td>
 
-                      <a
-                        href="{{ url_for('exportar_qr', id_alumno=a.id_alumno) }}"
-                        class="btn-pill-secondary"
-                      >
-                        Exportar QR
-                      </a>
+                    <td>
+                      <div class="inline-actions">
+                        <a
+                          href="{{ url_for('historial_accesos', id_alumno=a.id_alumno) }}"
+                          class="link-sm"
+                        >
+                          Ver historial
+                        </a>
 
-                      <a
-                        href="{{ url_for('editar_alumno', id_alumno=a.id_alumno) }}"
-                        class="btn-pill-secondary"
-                      >
-                        Editar
-                      </a>
+                        <a
+                          href="{{ url_for('exportar_qr', id_alumno=a.id_alumno) }}"
+                          class="btn-pill-secondary"
+                        >
+                          Exportar QR
+                        </a>
 
-                      <form
-                        action="{{ url_for('eliminar_alumno_route', id_alumno=a.id_alumno) }}"
-                        method="post"
-                        class="inline-form"
-                        onsubmit="
-                          return confirm(
-                            '¿Seguro que deseas eliminar a este alumno?',
-                          );
-                        "
-                      >
-                        <button type="submit" class="btn-pill-danger">
-                          Eliminar
-                        </button>
-                      </form>
-                    </div>
-                  </td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
+                        <a
+                          href="{{ url_for('editar_alumno', id_alumno=a.id_alumno) }}"
+                          class="btn-pill-secondary"
+                        >
+                          Editar
+                        </a>
+
+                        
+    <form
+      action="{{ url_for('eliminar_alumno_route', id_alumno=a.id_alumno) }}"
+      method="post"
+      class="inline-form"
+    >
+      <button type="submit" class="btn-pill-danger">
+        Eliminar
+      </button>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+          {% else %}
+          <p class="text-muted">No hay alumnos registrados.</p>
+          {% endif %}
         {% else %}
-        <p class="text-muted">No hay alumnos registrados.</p>
-        {% endif %} {% else %}
         <p class="text-muted">
           No tienes permisos para ver el listado de alumnos.
         </p>
         {% endif %}
       </div>
     </div>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/delete_modal.js') }}"></script>
   </body>
 </html>
