@@ -1,23 +1,42 @@
 document.addEventListener("DOMContentLoaded", function () {
+    const root = document.getElementById("scan-root");
+    if (!root) return;
+
+    const SCAN_API_URL = root.dataset.apiUrl;
+
     const resultDiv = document.getElementById("scan-result");
     const photoWrapper = document.getElementById("scan-photo-wrapper");
     const photoImg = document.getElementById("scan-photo");
-
+    const resultCard = document.querySelector(".scan-result-card");
     function mostrarMensaje(texto, exito = true) {
+        if (!resultDiv) return;
+
         resultDiv.textContent = texto;
+
         resultDiv.style.color = exito ? "#065f46" : "#b91c1c";
+
+        if (resultCard) {
+
+            resultCard.classList.remove("success", "error", "animated");
+
+
+            void resultCard.offsetWidth;
+
+
+            resultCard.classList.add(exito ? "success" : "error", "animated");
+        }
     }
 
     function onScanFailure(error) {
-        // Ignoramos errores de lectura continua
+        // Errores normales de lectura continua, solo log
         console.warn("Scan error:", error);
     }
 
     function onScanSuccess(decodedText, decodedResult) {
-        // Pausamos el escáner mientras procesamos
-        html5QrcodeScanner.clear().catch((err) =>
-            console.error("Error al limpiar el scanner:", err)
-        );
+        // Se pausa el escaner para procesar -> pendiente fix
+        html5QrcodeScanner
+            .clear()
+            .catch((err) => console.error("Error al limpiar el scanner:", err));
 
         fetch(SCAN_API_URL, {
             method: "POST",
@@ -26,11 +45,17 @@ document.addEventListener("DOMContentLoaded", function () {
             },
             body: JSON.stringify({ matricula: decodedText }),
         })
-            .then((resp) => resp.json().then((data) => ({ status: resp.status, data })))
+            .then((resp) =>
+                resp.json().then((data) => ({ status: resp.status, data }))
+            )
             .then(({ status, data }) => {
                 if (!data.ok || status >= 400) {
-                    mostrarMensaje(data.message || "Error al registrar acceso.", false);
-                    photoWrapper.style.display = "none";
+                    mostrarMensaje(
+                        data.message || "Error al registrar acceso.",
+                        false
+                    );
+                    if (photoWrapper) photoWrapper.style.display = "none";
+
                     setTimeout(() => {
                         html5QrcodeScanner.render(onScanSuccess, onScanFailure);
                     }, 2000);
@@ -43,12 +68,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     true
                 );
 
-                // Mostrar foto si viene en la respuesta
-                if (a.foto_url) {
+                if (a.foto_url && photoImg && photoWrapper) {
                     photoImg.src = a.foto_url;
-                    photoWrapper.style.display = "block";
-                } else {
-                    photoWrapper.style.display = "none";
+                    photoWrapper.classList.add("show");
+                } else if (photoWrapper) {
+                    photoWrapper.classList.remove("show");
                 }
 
                 setTimeout(() => {
@@ -58,7 +82,8 @@ document.addEventListener("DOMContentLoaded", function () {
             .catch((err) => {
                 console.error(err);
                 mostrarMensaje("Error de comunicación con el servidor.", false);
-                photoWrapper.style.display = "none";
+                if (photoWrapper) photoWrapper.style.display = "none";
+
                 setTimeout(() => {
                     html5QrcodeScanner.render(onScanSuccess, onScanFailure);
                 }, 2000);
@@ -70,6 +95,11 @@ document.addEventListener("DOMContentLoaded", function () {
         qrbox: { width: 250, height: 250 },
     };
 
-    window.html5QrcodeScanner = new Html5QrcodeScanner("reader", config, false);
+
+    window.html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader",
+        config,
+        false
+    );
     html5QrcodeScanner.render(onScanSuccess, onScanFailure);
 });

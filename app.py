@@ -25,6 +25,12 @@ accesos_por_dia_ultimos,
 top_alumnos_ultimos_dias
 
 )
+from io import BytesIO
+from flask import send_file
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from reportlab.lib.units import mm
+from reportlab.lib import colors
 import qrcode
 import os
 import re
@@ -138,23 +144,23 @@ def nuevo_usuario():
         return redirect(url_for("index"))
 
     return render_template("nuevo_usuario.html")
-@app.route("/")
+
 @login_required
+@app.route("/", methods=["GET"])
 def index():
     user = session.get("user")
 
-    # Si es VALIDADOR, no ve alumnos ni QRs:
+    if not user:
+        return redirect(url_for("login"))
+
     if user["rol"] == "VALIDADOR":
-        # Lo mandamos directo a la pantalla de escaneo
         return redirect(url_for("scan_qr"))
+    carrera_sel = request.args.get("carrera", "").strip()
 
-    # Si llegó aquí, es ADMIN
-    carrera_filtro = request.args.get("carrera", "TODAS")
-
-    if carrera_filtro == "TODAS":
-        alumnos = obtener_todos_los_alumnos()
+    if carrera_sel:
+        alumnos = obtener_alumnos_por_carrera(carrera_sel)
     else:
-        alumnos = obtener_alumnos_por_carrera(carrera_filtro)
+        alumnos = obtener_todos_los_alumnos()
 
     ultimos = obtener_ultimos_registros()
 
@@ -162,24 +168,24 @@ def index():
         "index.html",
         alumnos=alumnos,
         ultimos=ultimos,
-        carreras=CARRERAS_OPCIONES,   # lista de carreras que ya usas
-        carrera_filtro=carrera_filtro
+        carreras=CARRERAS_OPCIONES,
+        carrera_sel=carrera_sel,
+        user=user,
     )
 @app.route("/analiticas")
 @rol_requerido("ADMIN")
 @login_required
 def analiticas():
-    # Resumen de hoy
+
     resumen_hoy = contar_accesos_hoy()
     total_accesos_hoy = resumen_hoy["total_accesos"]
     alumnos_hoy = resumen_hoy["alumnos_distintos"]
 
-    # Accesos por día (últimos 7 días)
+  
     accesos_dias = accesos_por_dia_ultimos(7)
     labels_dias = [str(r["dia"]) for r in accesos_dias]
     valores_dias = [r["total"] for r in accesos_dias]
 
-    # Top alumnos últimos 7 días
     top_alumnos = top_alumnos_ultimos_dias(7, 5)
 
     return render_template(
@@ -280,7 +286,6 @@ def historial_accesos(id_alumno):
     return render_template("historial.html", registros=registros)
 @app.route("/scan")
 def scan_qr():
-    # Página que usa la cámara para leer el QR
     return render_template("scan.html")
 
 
@@ -297,14 +302,12 @@ def api_scan():
     if not alumno:
         return jsonify({"ok": False, "message": "Alumno no encontrado"}), 404
 
-    # Registrar acceso
     insertar_registro(
         id_alumno=alumno["id_alumno"],
         tipo="ACCESO",
         lugar="Escaneo QR"
     )
 
-    # Si tiene foto, construimos la URL para verla
     foto_url = None
     if alumno.get("foto"):
         foto_url = url_for("ver_foto", filename=alumno["foto"])
@@ -346,5 +349,124 @@ def eliminar_alumno_route(id_alumno):
     eliminar_alumno(id_alumno)
     flash("Alumno eliminado correctamente.", "success")
     return redirect(url_for("index"))
+@app.route("/alumno/<int:id_alumno>/qr_pdf")
+def exportar_qr(id_alumno):
+  
+    alumno = obtener_alumno_por_id(id_alumno)
+    if not alumno:
+        flash("Alumno no encontrado.", "error")
+        return redirect(url_for("index"))
+
+
+    qr_filename = alumno.get("qr_code")
+    if not qr_filename:
+        flash("Este alumno aún no tiene QR generado.", "error")
+        return redirect(url_for("index"))
+
+    qr_path = os.path.join(app.root_path, "static", "qrcodes", qr_filename)
+
+   
+    buffer_pdf = BytesIO()
+    c = canvas.Canvas(buffer_pdf, pagesize=letter)
+    page_w, page_h = letter
+
+    
+    card_w = 85 * mm   
+    card_h = 54 * mm  
+
+    card_x = (page_w - card_w) / 2   
+    card_y = (page_h - card_h) / 2  
+
+    # 4) Fondo de la tarjeta
+    c.setFillColorRGB(0.96, 0.98, 1.0)  # azul muy claro
+    c.roundRect(card_x, card_y, card_w, card_h, 6 * mm, stroke=0, fill=1)
+
+    # Borde suave
+    c.setLineWidth(1)
+    c.setStrokeColorRGB(0.80, 0.88, 0.98)
+    c.roundRect(card_x, card_y, card_w, card_h, 6 * mm, stroke=1, fill=0)
+
+   
+    header_h = 12 * mm
+    c.setFillColorRGB(0.12, 0.32, 0.64)  
+    c.roundRect(card_x, card_y + card_h - header_h, card_w, header_h,
+                6 * mm, stroke=0, fill=1)
+
+
+    c.setFillColor(colors.white)
+    c.setFont("Helvetica-Bold", 12)
+    c.drawCentredString(
+    card_x + card_w / 2,
+    card_y + card_h - header_h + 5 * mm,
+    "Validador de acceso · UPIICSA"
+)
+
+
+    c.setFont("Helvetica", 8)
+    c.drawCentredString(
+    card_x + card_w / 2,
+    card_y + card_h - header_h + 2 * mm,
+    "Pase de alumno"
+)
+
+  
+    text_margin_x = card_x + 6 * mm
+    text_top_y = card_y + card_h - header_h - 4 * mm
+
+    c.setFillColor(colors.black)
+    c.setFont("Helvetica-Bold", 11)
+    c.drawString(text_margin_x, text_top_y,
+                 alumno["nombre"])
+    c.setFont("Helvetica", 8.5)
+    y = text_top_y - 10
+    c.setFillColorRGB(0.20, 0.25, 0.35)
+    c.drawString(text_margin_x, y,
+                 f"Matrícula: {alumno['matricula']}")
+    y -= 9
+    c.drawString(text_margin_x, y,
+                 f"Carrera: {alumno['carrera']}")
+    y -= 9
+    c.drawString(text_margin_x, y,
+                 f"Semestre: {alumno['semestre']}°")
+
+   
+    try:
+        from PIL import Image
+        qr_img = Image.open(qr_path)
+
+        qr_size = 30 * mm  
+        qr_x = card_x + card_w - qr_size - 8 * mm
+        qr_y = card_y + (card_h - qr_size) / 2
+
+        c.drawInlineImage(qr_img, qr_x, qr_y, qr_size, qr_size)
+
+        # Etiqueta bajo el QR
+        c.setFont("Helvetica", 7)
+        c.setFillColorRGB(0.25, 0.30, 0.4)
+        c.drawCentredString(qr_x + qr_size / 2, qr_y - 4,
+                            "Presenta este código al ingresar")
+    except Exception as e:
+        c.setFont("Helvetica-Oblique", 8)
+        c.setFillColor(colors.red)
+        c.drawString(card_x + 6 * mm, card_y + 6 * mm,
+                     f"[Error al cargar QR: {e}]")
+
+   
+    c.setFont("Helvetica", 6.5)
+    c.setFillColorRGB(0.45, 0.5, 0.6)
+    c.drawString(card_x + 6 * mm, card_y + 4 * mm,
+                 "Uso interno · Acceso controlado a instalaciones escolares")
+
+    c.showPage()
+    c.save()
+    buffer_pdf.seek(0)
+
+    filename = f"credencial_qr_{alumno['matricula']}.pdf"
+    return send_file(
+        buffer_pdf,
+        as_attachment=True,
+        download_name=filename,
+        mimetype="application/pdf"
+    )
 if __name__ == "__main__":
     app.run(debug=True,host="0.0.0.0", port = 5001)

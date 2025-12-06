@@ -35,8 +35,6 @@ a:hover {
   padding: 24px 28px 28px;
 }
 
-/* encabezado */
-
 .page-header {
   display: flex;
   justify-content: space-between;
@@ -110,7 +108,7 @@ a:hover {
   border: 1px solid #bbf7d0;
 }
 
-/* ---- Filtro ---- */
+
 
 .filter-row {
   display: flex;
@@ -184,7 +182,6 @@ page-actions {
   margin-bottom: 16px;
 }
 
-/* Botones estilo Amex */
 .btn-primary,
 .btn-secondary,
 .btn-ghost {
@@ -233,27 +230,30 @@ page-actions {
 }
 
 
-@media (max-width: 640px) {
-  .page-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .btn-primary,
-  .btn-secondary,
-  .btn-ghost {
-    width: 100%;
-    justify-content: center;
-  }
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
 }
 
-/* contenedor de tabla para scroll en móvil */
+
+.page-actions .btn-primary,
+.page-actions .btn-secondary,
+.page-actions .btn-ghost {
+  flex: 0 0 auto;
+
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
 }
 
-/* ---------- Responsive ---------- */
+
 
 @media (max-width: 768px) {
   .container {
@@ -309,7 +309,7 @@ page-actions {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
-    /* separación entre “Ver historial” y “Eliminar” */
+
   }
 
   .inline-form {
@@ -350,4 +350,179 @@ page-actions {
   .flash-messages li {
     font-size: 0.8rem;
   }
+}
+
+.inline-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+
+}
+
+
+.qr-img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .qr-img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .avatar-img {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+.btn-pill-secondary {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #d0d7e2;
+  background-color: #f4f6fb;
+  color: #1f3b75;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.btn-pill-secondary:hover {
+  background-color: #e4e9f5;
+}
+
+
+.scan-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+
+.scan-reader-card {
+  padding: 10px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+}
+
+#reader {
+  width: 100% !important;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+
+.scan-result-card {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+}
+
+#scan-result {
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 10px;
+}
+
+
+.scan-photo-wrapper {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.scan-photo-title {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+
+.avatar-large {
+  width: 160px;
+  height: 160px;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+}
+
+
+@media (max-width: 480px) {
+  .scan-reader-card {
+    padding: 8px;
+  }
+
+  #reader {
+    max-width: 320px;
+  }
+
+  .scan-result-card {
+    padding: 10px 12px;
+  }
+
+  .avatar-large {
+    width: 140px;
+    height: 140px;
+  }
+}
+
+.scan-result-card.success {
+  background: #ecfdf5;
+
+  border-color: #bbf7d0;
+}
+
+.scan-result-card.error {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+/* Animación tipo "pop" cuando llega un nuevo resultado */
+.scan-result-card.animated {
+  animation: scan-pop-in 0.28s ease-out;
+}
+
+@keyframes scan-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.scan-photo-wrapper {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+}
+
+.scan-photo-wrapper.show {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.avatar-large {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
 }
