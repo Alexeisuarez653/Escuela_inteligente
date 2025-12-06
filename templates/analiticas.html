@@ -3,12 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <title>Analíticas de accesos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='css/styles.css') }}"
     />
   </head>
-  <body>
+  <body class="app-body">
     <div class="container">
       <div class="card-page">
         {% set u = session.get('user') %}
@@ -37,6 +38,7 @@
         </div>
         {% endif %} {% endwith %}
 
+        <!-- Tarjetas de resumen -->
         <div class="analytics-cards">
           <div class="stat-card">
             <div class="stat-label">Accesos hoy</div>
@@ -51,6 +53,7 @@
           </div>
         </div>
 
+        <!-- Gráfica + Top -->
         <div class="analytics-grid">
           <section class="analytics-panel">
             <div class="panel-header">
@@ -58,13 +61,10 @@
               <span class="panel-subtitle">Últimos 7 días</span>
             </div>
             <div class="chart-wrapper">
-              <canvas
-                id="graficaDias"
-                data-labels="{{ labels_dias | tojson }}"
-                data-values="{{ valores_dias | tojson }}"
-              ></canvas>
+              <canvas id="graficaDias"></canvas>
             </div>
           </section>
+
           <section class="analytics-panel">
             <div class="panel-header">
               Top alumnos con más accesos
@@ -107,7 +107,15 @@
         </p>
       </div>
     </div>
+
+    <!-- 🔹 Bloque de datos en JSON (NO es lógica, solo datos) -->
+    <script id="analytics-data" type="application/json">
+      {{ {"labels": labels_dias, "values": valores_dias} | tojson }}
+    </script>
+
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tu JS separado -->
     <script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
   </body>
 </html>

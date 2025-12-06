@@ -1156,8 +1156,7 @@ page-actions {
 
 .chart-wrapper {
   position: relative;
-  width: 100%;
-  min-height: 220px;
+  height: 260px;
 }
 
 
@@ -1208,9 +1207,6 @@ page-actions {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .chart-wrapper {
-    min-height: 200px;
-  }
 }
 .page-actions--split {
   display: flex;
