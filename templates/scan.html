@@ -29,9 +29,20 @@
           {% endif %}
         </div>
 
+        {# === MENSAJES FLASH === #}
+        {% with mensajes = get_flashed_messages(with_categories=True) %}
+          {% if mensajes %}
+            <div class="flash-container">
+              {% for categoria, mensaje in mensajes %}
+                <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
         <!-- Raíz de la pantalla de escaneo -->
         <div id="scan-root" class="scan-layout" data-api-url="{{ url_for('api_scan') }}">
-          <!-- LECTOR QR -->
+
           <div class="scan-reader-card">
             <div id="reader"></div>
           </div>
@@ -42,7 +53,7 @@
               Aún no se ha escaneado ningún código.
             </div>
 
-            <div id="scan-photo-wrapper" class="scan-photo-wrapper" ">
+            <div id="scan-photo-wrapper" class="scan-photo-wrapper" style="display:none;">
               <div class="scan-photo-title">Foto del alumno</div>
               <img
                 id="scan-photo"
@@ -55,8 +66,8 @@
       </div>
     </div>
 
-   <!-- 1. Librería html5-qrcode desde CDN -->
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- 1. Librería html5-qrcode desde CDN -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
     <!-- Tu lógica de escaneo -->
     <script src="{{ url_for('static', filename='js/scan.js') }}"></script>

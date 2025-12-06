@@ -526,3 +526,267 @@ page-actions {
   object-fit: cover;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
 }
+
+/* ===================== LOGIN / AUTH ===================== */
+
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at top, #e5f0ff 0, #f3f4f6 40%, #eef2ff 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  padding: 28px 26px 22px;
+  box-sizing: border-box;
+}
+
+.auth-header {
+  margin-bottom: 16px;
+}
+
+.auth-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.auth-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+/* ---- Formulario ---- */
+
+.auth-form {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-group input {
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  background-color: #f9fafb;
+}
+
+.form-group input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+  background-color: #ffffff;
+}
+
+/* Botón principal ya existe (.btn-primary), ajustamos para login */
+
+.auth-btn {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 16px;
+  font-size: 0.95rem;
+}
+
+/* Pequeño efecto de presión al hacer click */
+.auth-btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+/* Footer pequeño */
+
+.auth-footer {
+  margin-top: 18px;
+  font-size: 0.75rem;
+  color: #9ca3af;
+  text-align: center;
+}
+
+/* ===================== FLASH MESSAGES ===================== */
+
+.flash-container {
+  margin-top: 8px;
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Base del mensaje */
+.flash {
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.83rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  animation: flashSlideIn 0.3s ease-out forwards;
+}
+
+/* Éxito: se desliza suave y se queda fijo */
+.flash-success {
+  background-color: #ecfdf3;
+  border-color: #22c55e33;
+  color: #166534;
+}
+
+/* Error: además del slide tiene un pequeño "shake" */
+.flash-error {
+  background-color: #fef2f2;
+  border-color: #f9737333;
+  color: #b91c1c;
+  animation: flashSlideIn 0.3s ease-out forwards,
+    flashShake 0.35s ease-out 0.05s;
+}
+
+/* Otros tipos por si los usas (warning/info) */
+.flash-warning {
+  background-color: #fffbeb;
+  border-color: #fbbf2433;
+  color: #92400e;
+}
+
+.flash-info {
+  background-color: #eff6ff;
+  border-color: #3b82f633;
+  color: #1d4ed8;
+}
+
+@keyframes flashSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+@keyframes flashShake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-4px);
+  }
+
+  40% {
+    transform: translateX(4px);
+  }
+
+  60% {
+    transform: translateX(-3px);
+  }
+
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+/* ===================== RESPONSIVE AUTH ===================== */
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 22px 18px 18px;
+    border-radius: 20px;
+  }
+
+  .auth-title {
+    font-size: 1.15rem;
+  }
+
+  .auth-subtitle {
+    font-size: 0.82rem;
+  }
+
+  .auth-wrapper {
+    padding: 18px;
+  }
+}
+
+/* ===================== LOADING OVERLAY LOGIN ===================== */
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 60;
+}
+
+.loading-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.loading-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 18px 22px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+}
+
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #2563eb;
+  animation: spin 0.9s linear infinite;
+}
+
+.loading-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #111827;
+  letter-spacing: 0.03em;
+}
+
+/* Animación de giro */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

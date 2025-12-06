@@ -1,5 +1,6 @@
 
 from config import get_connection
+from datetime import datetime
 
 def insertar_registro(id_alumno, tipo="ACCESO", lugar=None):
     """
@@ -126,3 +127,19 @@ def top_alumnos_ultimos_dias(dias=7, limite=5):
     cursor.close()
     conn.close()
     return rows
+def insertar_registro(id_alumno, tipo="ACCESO", lugar=None):
+    """
+    Inserta un registro de acceso en la bitácora.
+    tipo puede ser: 'ENTRADA', 'SALIDA', 'ACCESO'.
+    """
+    conn = get_connection()
+    cursor = conn.cursor()
+    sql = """
+        INSERT INTO registros (id_alumno, tipo, lugar)
+        VALUES (%s, %s, %s)
+    """
+    valores = (id_alumno, tipo, lugar)
+    cursor.execute(sql, valores)
+    conn.commit()
+    cursor.close()
+    conn.close()

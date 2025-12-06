@@ -104,7 +104,7 @@ def login():
 
 @app.route("/logout")
 def logout():
-    session.pop("user", None)
+    session.clear()
     flash("Sesión cerrada correctamente.", "success")
     return redirect(url_for("login"))
 @app.route("/usuarios/nuevo", methods=["GET", "POST"])
@@ -303,9 +303,9 @@ def api_scan():
         return jsonify({"ok": False, "message": "Alumno no encontrado"}), 404
 
     insertar_registro(
-        id_alumno=alumno["id_alumno"],
-        tipo="ACCESO",
-        lugar="Escaneo QR"
+        alumno["id_alumno"],
+        "ACCESO",
+        "Escaneo QR"
     )
 
     foto_url = None
