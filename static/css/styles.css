@@ -484,7 +484,6 @@ page-actions {
   border-color: #fecaca;
 }
 
-/* Animación tipo "pop" cuando llega un nuevo resultado */
 .scan-result-card.animated {
   animation: scan-pop-in 0.28s ease-out;
 }
@@ -527,7 +526,6 @@ page-actions {
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
 }
 
-/* ===================== LOGIN / AUTH ===================== */
 
 .auth-wrapper {
   min-height: 100vh;
@@ -602,7 +600,6 @@ page-actions {
   background-color: #ffffff;
 }
 
-/* Botón principal ya existe (.btn-primary), ajustamos para login */
 
 .auth-btn {
   width: 100%;
@@ -611,12 +608,10 @@ page-actions {
   font-size: 0.95rem;
 }
 
-/* Pequeño efecto de presión al hacer click */
 .auth-btn:active {
   transform: translateY(1px) scale(0.99);
 }
 
-/* Footer pequeño */
 
 .auth-footer {
   margin-top: 18px;
@@ -624,8 +619,6 @@ page-actions {
   color: #9ca3af;
   text-align: center;
 }
-
-/* ===================== FLASH MESSAGES ===================== */
 
 .flash-container {
   margin-top: 8px;
@@ -635,7 +628,7 @@ page-actions {
   gap: 6px;
 }
 
-/* Base del mensaje */
+
 .flash {
   padding: 8px 12px;
   border-radius: 999px;
@@ -649,14 +642,12 @@ page-actions {
   animation: flashSlideIn 0.3s ease-out forwards;
 }
 
-/* Éxito: se desliza suave y se queda fijo */
 .flash-success {
   background-color: #ecfdf3;
   border-color: #22c55e33;
   color: #166534;
 }
 
-/* Error: además del slide tiene un pequeño "shake" */
 .flash-error {
   background-color: #fef2f2;
   border-color: #f9737333;
@@ -665,7 +656,7 @@ page-actions {
     flashShake 0.35s ease-out 0.05s;
 }
 
-/* Otros tipos por si los usas (warning/info) */
+
 .flash-warning {
   background-color: #fffbeb;
   border-color: #fbbf2433;
@@ -715,8 +706,6 @@ page-actions {
   }
 }
 
-/* ===================== RESPONSIVE AUTH ===================== */
-
 @media (max-width: 480px) {
   .auth-card {
     padding: 22px 18px 18px;
@@ -735,8 +724,6 @@ page-actions {
     padding: 18px;
   }
 }
-
-/* ===================== LOADING OVERLAY LOGIN ===================== */
 
 .loading-overlay {
   position: fixed;
@@ -784,9 +771,313 @@ page-actions {
   letter-spacing: 0.03em;
 }
 
-/* Animación de giro */
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+
+
+.card-page--narrow {
+  max-width: 520px;
+}
+
+.form {
+  margin-top: 0.75rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 0.25rem;
+}
+
+.input-text {
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  background-color: #f9fafb;
+}
+
+.input-text:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  background-color: #ffffff;
+}
+
+.helper-text {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.badge-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge-role .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+}
+
+.form-actions {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  font-size: 0.85rem;
+  color: #374151;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.btn-ghost:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.footer-note {
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  color: #9ca3af;
+  text-align: center;
+}
+
+.container--center {
+  min-height: 100vh;
+
+  display: flex;
+  align-items: center;
+
+  justify-content: center;
+
+  padding-top: 2rem;
+
+  padding-bottom: 2rem;
+}
+
+.flash-container {
+  margin-bottom: 1rem;
+}
+
+.flash {
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-align: center;
+  border: 1px solid transparent;
+}
+
+
+.flash-success {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.flash-error {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.flash-animated.flash-success {
+  animation:
+    flashEnter 0.45s ease-out,
+    flashPulse 1.4s ease-out 0.45s 2;
+}
+
+@keyframes flashEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes flashPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+  }
+
+  100% {
+    box-shadow: 0 0 0 18px rgba(34, 197, 94, 0);
+  }
+}
+
+.access-summary-card {
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+  padding: 1.1rem 1.4rem;
+  border-radius: 1rem;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.access-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar-medium {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px #ffffff, 0 10px 25px rgba(15, 23, 42, 0.18);
+}
+
+.avatar-placeholder {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e5e7eb, #f3f4f6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.access-user-name {
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 0.15rem;
+}
+
+.access-user-meta {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.access-user-meta span {
+  color: #111827;
+  font-weight: 500;
+}
+
+.access-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.chip-soft {
+  background: #eef2ff;
+  color: #1d4ed8;
+  border-color: #dbeafe;
+}
+
+.chip-soft span {
+  font-weight: 600;
+}
+
+/* card de tabla de accesos */
+.access-table-card {
+  margin-top: 0.25rem;
+}
+
+.table-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem 0.25rem 1rem;
+}
+
+.table-header-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+/* etiquetas de tipo de acceso */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.tag-access {
+  background: #ecfeff;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+/* Responsive para móvil */
+@media (max-width: 640px) {
+  .access-summary-card {
+    padding: 0.9rem 1rem;
+  }
+
+  .table-header-row {
+    padding-inline: 0.8rem;
+  }
+
+  .table-wrapper table thead th {
+    font-size: 0.72rem;
+  }
+
+  .table-wrapper table tbody td {
+    font-size: 0.78rem;
   }
 }

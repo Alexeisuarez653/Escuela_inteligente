@@ -2,37 +2,109 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <title>Nuevo usuario validador</title>
+    <title>Crear usuario validador</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
   </head>
   <body>
-    <h1>Crear usuario validador</h1>
+  <div class="container container--center">
+    <div class="card-page card-page--narrow">
+        {% set u = session.get('user') %}
 
-    {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
-    mensajes %}
-    <ul>
+        <div class="page-header">
+          <div>
+            <div class="page-title">Crear usuario validador</div>
+            <p class="subtitle">
+              Registra una cuenta para el personal que validará accesos con el escáner de QR.
+            </p>
+          </div>
+          {% if u %}
+          <div class="session-info">
+            Sesión: {{ u.usuario }} ({{ u.rol }}) ·
+            <a href="{{ url_for('index') }}">Volver al panel</a>
+          </div>
+          {% endif %}
+        </div>
+
+      
+        {% with mensajes = get_flashed_messages(with_categories=True) %}
+  {% if mensajes %}
+    <div class="flash-container">
       {% for categoria, mensaje in mensajes %}
-      <li
-        style="color: {% if categoria == 'error' %}red{% else %}green{% endif %};"
-      >
-        {{ mensaje }}
-      </li>
+        <div class="flash flash-{{ categoria }} flash-animated">
+          {{ mensaje }}
+        </div>
       {% endfor %}
-    </ul>
-    {% endif %} {% endwith %}
+    </div>
+          {% endif %}
+        {% endwith %}
 
-    <form method="post">
-      <label>Nombre de usuario:</label><br />
-      <input type="text" name="usuario" required /><br /><br />
+        <form method="post" class="form">
+          <div class="form-group">
+            <label for="usuario">Nombre de usuario</label>
+            <input
+              type="text"
+              id="usuario"
+              name="usuario"
+              class="input-text"
+              placeholder="Ej. roberto.validador"
+              required
+            />
+          </div>
 
-      <label>Contraseña:</label><br />
-      <input type="password" name="password" required /><br /><br />
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="input-text"
+              placeholder="Ingresa una contraseña segura"
+              required
+            />
+            <p class="helper-text">
+              Usa al menos 8 caracteres combinando letras y números.
+            </p>
+          </div>
 
-      <label>Confirmar contraseña:</label><br />
-      <input type="password" name="password2" required /><br /><br />
+          <div class="form-group">
+            <label for="password2">Confirmar contraseña</label>
+            <input
+              type="password"
+              id="password2"
+              name="password2"
+              class="input-text"
+              placeholder="Vuelve a escribir la contraseña"
+              required
+            />
+          </div>
 
-      <button type="submit">Crear usuario</button>
-    </form>
+          <div class="form-group">
+            <label>Rol asignado</label>
+            <div class="badge-role">
+              <span class="dot"></span>
+              VALIDADOR
+            </div>
+        
+            <input type="hidden" name="rol" value="VALIDADOR" />
+          </div>
 
-    <p><a href="{{ url_for('index') }}">Volver al inicio</a></p>
+          <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="btn-ghost">
+              Cancelar
+            </a>
+            <button type="submit" class="btn-primary">
+              Crear usuario
+            </button>
+          </div>
+        </form>
+
+        <p class="footer-note">
+          Los usuarios validadores solo pueden escanear códigos QR y registrar accesos.
+        </p>
+      </div>
+    </div>
   </body>
 </html>
