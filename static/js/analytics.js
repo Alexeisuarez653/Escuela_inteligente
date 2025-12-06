@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const canvas = document.getElementById("graficaDias");
     if (!canvas) return;
 
-    // Leemos los datos que vienen del template
+    // Aquí se leen los datos desde atributos data- del canvas -> funcionamiento correcto hsta ahora.
     let labels = [];
     let values = [];
 

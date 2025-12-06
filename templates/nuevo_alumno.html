@@ -13,7 +13,6 @@
       <div class="card-page">
         {% set u = session.get('user') %}
 
-        <!-- Encabezado -->
         <div class="page-header">
           <div>
             <div class="page-title">Registrar nuevo alumno</div>
@@ -29,7 +28,6 @@
           {% endif %}
         </div>
 
-        <!-- Mensajes flash -->
         {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
         mensajes %}
         <div class="flash-container">
@@ -39,26 +37,22 @@
         </div>
         {% endif %} {% endwith %}
 
-        <!-- Formulario -->
         <form
           action="{{ url_for('nuevo_alumno') }}"
           method="post"
           enctype="multipart/form-data"
           class="form-grid"
         >
-          <!-- Matrícula -->
           <div class="form-group">
             <label for="matricula">Matrícula</label>
             <input id="matricula" type="text" name="matricula" required />
           </div>
 
-          <!-- Nombre -->
           <div class="form-group">
             <label for="nombre">Nombre completo</label>
             <input id="nombre" type="text" name="nombre" required />
           </div>
 
-          <!-- Carrera -->
           <div class="form-group">
             <label for="carrera">Carrera</label>
             <select id="carrera" name="carrera" required>
@@ -69,7 +63,6 @@
             </select>
           </div>
 
-          <!-- Semestre -->
           <div class="form-group form-group-sm">
             <label for="semestre">Semestre</label>
             <input
@@ -82,7 +75,6 @@
             />
           </div>
 
-          <!-- Foto -->
           <div class="form-group">
             <label for="foto">Foto del alumno (JPG o PNG)</label>
             <input id="foto" type="file" name="foto" accept=".jpg,.jpeg,.png" />
@@ -91,7 +83,6 @@
             </p>
           </div>
 
-          <!-- Botones -->
           <div class="form-actions">
             <a href="{{ url_for('index') }}" class="btn-secondary">
               Cancelar

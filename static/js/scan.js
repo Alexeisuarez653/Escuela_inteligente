@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function onScanSuccess(decodedText, decodedResult) {
-        // Se pausa el escaner para procesar -> pendiente fix
+        // Se pausa el escaner para procesar -> pendiente fix / por ahora no errores criticos
         html5QrcodeScanner
             .clear()
             .catch((err) => console.error("Error al limpiar el scanner:", err));
@@ -69,14 +69,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 if (a.foto_url && photoImg && photoWrapper) {
-                    // Evita problemas de caché al cambiar la imagen
+                    // Con esto se evitó problemas de caché al actualizar la foto-> finish
                     photoImg.src = a.foto_url + "?t=" + Date.now();
 
                     photoWrapper.style.display = "block";
 
-                    // Reiniciar animación
                     photoWrapper.classList.remove("photo-visible");
-                    void photoWrapper.offsetWidth;  // truco para reiniciar transición
+                    void photoWrapper.offsetWidth; 
                     photoWrapper.classList.add("photo-visible");
                 } else if (photoWrapper) {
                     photoWrapper.classList.remove("photo-visible");

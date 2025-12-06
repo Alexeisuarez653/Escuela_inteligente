@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -11,7 +11,6 @@
   <body>
     <div class="container">
       <div class="card-page">
-
         {% set u = session.get('user') %}
 
         <div class="page-header">
@@ -29,18 +28,15 @@
           {% endif %}
         </div>
 
-        <!-- Mensajes flash -->
-        {% with mensajes = get_flashed_messages(with_categories=True) %}
-          {% if mensajes %}
-          <div class="flash-container">
-            {% for categoria, mensaje in mensajes %}
-              <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
-            {% endfor %}
-          </div>
-          {% endif %}
-        {% endwith %}
+        {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
+        mensajes %}
+        <div class="flash-container">
+          {% for categoria, mensaje in mensajes %}
+          <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
 
-        <!-- Resumen de hoy -->
         <div class="analytics-cards">
           <div class="stat-card">
             <div class="stat-label">Accesos hoy</div>
@@ -55,9 +51,7 @@
           </div>
         </div>
 
-        <!-- Grid principal -->
         <div class="analytics-grid">
-          <!-- Gráfica de accesos por día -->
           <section class="analytics-panel">
             <div class="panel-header">
               Accesos por día
@@ -66,8 +60,8 @@
             <div class="chart-wrapper">
               <canvas
                 id="graficaDias"
-                data-labels='{{ labels_dias | tojson }}'
-                data-values='{{ valores_dias | tojson }}'
+                data-labels="{{ labels_dias | tojson }}"
+                data-values="{{ valores_dias | tojson }}"
               ></canvas>
             </div>
           </section>
@@ -111,7 +105,6 @@
         <p class="page-footer-note">
           Datos generados a partir de los registros del validador de acceso.
         </p>
-
       </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

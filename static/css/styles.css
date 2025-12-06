@@ -52,7 +52,7 @@ a:hover {
   color: var(--text-muted);
 }
 
-/* barra superior de acciones (links) */
+
 
 .nav-links {
   display: flex;
@@ -74,14 +74,14 @@ a:hover {
   border-color: var(--primary-soft);
 }
 
-/* info de sesión */
+
 
 .session-info {
   font-size: 0.85rem;
   color: var(--text-muted);
 }
 
-/* ---- Mensajes flash ---- */
+
 
 .flash-messages {
   list-style: none;
@@ -389,7 +389,17 @@ page-actions {
   font-weight: 500;
   text-decoration: none;
 }
-
+.btn-pill-danger {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid #d0d7e2;
+  background-color: #f4f6fb;
+  color: #1f3b75;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
 .btn-pill-secondary:hover {
   background-color: #e4e9f5;
 }
@@ -555,7 +565,6 @@ page-actions {
   color: #6b7280;
 }
 
-/* ---- Formulario ---- */
 
 .auth-form {
   margin-top: 18px;
@@ -1019,7 +1028,7 @@ page-actions {
   font-weight: 600;
 }
 
-/* card de tabla de accesos */
+
 .access-table-card {
   margin-top: 0.25rem;
 }
@@ -1074,7 +1083,7 @@ page-actions {
   }
 }
 
-/* ================== ANALÍTICAS ================== */
+
 
 .analytics-cards {
   display: grid;
@@ -1151,7 +1160,7 @@ page-actions {
   min-height: 220px;
 }
 
-/* tabla pequeña del top alumnos */
+
 
 .table-card-small {
   margin-top: 0.5rem;

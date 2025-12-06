@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -11,10 +11,8 @@
   <body>
     <div class="container">
       <div class="card-page">
-
         {% set u = session.get('user') %}
 
-        <!-- Encabezado -->
         <div class="page-header">
           <div>
             <div class="page-title">Historial de accesos</div>
@@ -33,10 +31,8 @@
 
         {% if registros %}
 
-        <!-- Resumen del alumno -->
         <div class="access-summary-card">
           <div class="access-user">
-            <!-- No tenemos foto aquí, así que dejamos un placeholder -->
             <div class="avatar-placeholder">
               {{ registros[0].nombre[0]|upper }}
             </div>
@@ -61,7 +57,6 @@
           </div>
         </div>
 
-        <!-- Tabla de registros -->
         <div class="table-card access-table-card">
           <div class="table-header-row">
             <div class="table-header-title">Registros recientes</div>
@@ -100,17 +95,14 @@
         </div>
 
         {% else %}
-          <p class="text-muted">
-            No hay registros de acceso para este alumno.
-          </p>
+        <p class="text-muted">No hay registros de acceso para este alumno.</p>
         {% endif %}
 
-        <div style="margin-top: 1rem;">
+        <div style="margin-top: 1rem">
           <a href="{{ url_for('index') }}" class="link-sm">
             &larr; Volver al listado de alumnos
           </a>
         </div>
-
       </div>
     </div>
   </body>

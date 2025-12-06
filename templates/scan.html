@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -11,7 +11,6 @@
   <body>
     <div class="container">
       <div class="card-page">
-
         {% set u = session.get('user') %}
 
         <div class="page-header">
@@ -29,47 +28,42 @@
           {% endif %}
         </div>
 
-        {# === MENSAJES FLASH === #}
-        {% with mensajes = get_flashed_messages(with_categories=True) %}
-          {% if mensajes %}
-            <div class="flash-container">
-              {% for categoria, mensaje in mensajes %}
-                <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
-              {% endfor %}
-            </div>
-          {% endif %}
-        {% endwith %}
+        {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
+        mensajes %}
+        <div class="flash-container">
+          {% for categoria, mensaje in mensajes %}
+          <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
 
-        <!-- Raíz de la pantalla de escaneo -->
-        <div id="scan-root" class="scan-layout" data-api-url="{{ url_for('api_scan') }}">
-
+        <div
+          id="scan-root"
+          class="scan-layout"
+          data-api-url="{{ url_for('api_scan') }}"
+        >
           <div class="scan-reader-card">
             <div id="reader"></div>
           </div>
 
-          <!-- RESULTADO -->
           <div class="scan-result-card">
-            <div id="scan-result">
-              Aún no se ha escaneado ningún código.
-            </div>
+            <div id="scan-result">Aún no se ha escaneado ningún código.</div>
 
-            <div id="scan-photo-wrapper" class="scan-photo-wrapper" style="display:none;">
-  <div class="scan-photo-title">Foto del alumno</div>
-  <img
-    id="scan-photo"
-    class="avatar-large"
-    alt="Foto del alumno"
-  />
-</div>
+            <div
+              id="scan-photo-wrapper"
+              class="scan-photo-wrapper"
+              style="display: none"
+            >
+              <div class="scan-photo-title">Foto del alumno</div>
+              <img id="scan-photo" class="avatar-large" alt="Foto del alumno" />
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 1. Librería html5-qrcode desde CDN -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-    <!-- Tu lógica de escaneo -->
     <script src="{{ url_for('static', filename='js/scan.js') }}"></script>
   </body>
 </html>

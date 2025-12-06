@@ -13,7 +13,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         e.preventDefault();
 
-        // Mostrar overlay y deshabilitar botón
         overlay.classList.add("show");
         if (submitBtn) {
             submitBtn.disabled = true;

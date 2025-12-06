@@ -15,7 +15,6 @@
       <div class="card-page">
         {% set u = session.get('user') %}
 
-        <!-- Encabezado -->
         <div class="page-header">
           <div>
             <div class="page-title">
@@ -36,7 +35,6 @@
           {% endif %}
         </div>
 
-        <!-- Mensajes flash -->
         {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
         mensajes %}
         <div class="flash-container">
@@ -46,7 +44,6 @@
         </div>
         {% endif %} {% endwith %}
 
-        <!-- Formulario -->
         <form
           action="{% if alumno %}
                      {{ url_for('editar_alumno', id_alumno=alumno.id_alumno) }}
@@ -57,7 +54,6 @@
           enctype="multipart/form-data"
           class="form-grid"
         >
-          <!-- Matrícula -->
           <div class="form-group">
             <label for="matricula">Matrícula</label>
             <input
@@ -69,7 +65,6 @@
             />
           </div>
 
-          <!-- Nombre -->
           <div class="form-group">
             <label for="nombre">Nombre completo</label>
             <input
@@ -81,7 +76,6 @@
             />
           </div>
 
-          <!-- Carrera -->
           <div class="form-group">
             <label for="carrera">Carrera</label>
             <select id="carrera" name="carrera" required>
@@ -105,7 +99,6 @@
             </select>
           </div>
 
-          <!-- Semestre -->
           <div class="form-group form-group-sm">
             <label for="semestre">Semestre</label>
             <input

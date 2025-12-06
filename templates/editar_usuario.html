@@ -29,7 +29,6 @@
           {% endif %}
         </div>
 
-        <!-- Flash messages -->
         {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
         mensajes %}
         <div class="flash-container">
@@ -41,9 +40,7 @@
         </div>
         {% endif %} {% endwith %}
 
-        <!-- Formulario -->
         <form method="post" class="form">
-          <!-- Usuario -->
           <div class="form-group">
             <label for="usuario">Nombre de usuario</label>
             <input
@@ -56,7 +53,6 @@
             />
           </div>
 
-          <!-- Contraseña -->
           <div class="form-group">
             <label for="password">
               Contraseña
@@ -76,7 +72,6 @@
             </p>
           </div>
 
-          <!-- Confirmación -->
           <div class="form-group">
             <label for="password2"
               >Confirmar contraseña (si la cambiaste)</label
@@ -90,7 +85,6 @@
             />
           </div>
 
-          <!-- Rol -->
           <div class="form-group">
             <label>Rol asignado</label>
             <div class="badge-role">

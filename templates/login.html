@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
@@ -18,17 +18,14 @@
           </p>
         </div>
 
-        {% with mensajes = get_flashed_messages(with_categories=True) %}
-        {% if mensajes %}
-          <div class="flash-container">
-            {% for categoria, mensaje in mensajes %}
-              <div class="flash flash-{{ categoria }}">
-                {{ mensaje }}
-              </div>
-            {% endfor %}
-          </div>
-        {% endif %}
-        {% endwith %}
+        {% with mensajes = get_flashed_messages(with_categories=True) %} {% if
+        mensajes %}
+        <div class="flash-container">
+          {% for categoria, mensaje in mensajes %}
+          <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %}
 
         <form action="{{ url_for('login') }}" method="post" class="auth-form">
           <div class="form-group">
@@ -64,7 +61,6 @@
       </div>
     </div>
 
-    <!-- Overlay de carga -->
     <div class="loading-overlay" id="auth-loading">
       <div class="loading-card">
         <div class="loading-spinner"></div>
@@ -72,7 +68,6 @@
       </div>
     </div>
 
-    <!-- JS del login -->
     <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
   </body>
 </html>
