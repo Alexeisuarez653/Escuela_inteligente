@@ -9,9 +9,8 @@
     />
   </head>
   <body class="app-body">
-    <div class="container">
-      <div class="card-page">
-
+  <div class="container container--center">
+    <div class="card-page card-page--narrow">
         {% set u = session.get('user') %}
 
         <div class="page-header">
@@ -30,19 +29,30 @@
         </div>
 
         {% with mensajes = get_flashed_messages(with_categories=True) %}
-          {% if mensajes %}
-          <div class="flash-container">
-            {% for categoria, mensaje in mensajes %}
-              <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
-            {% endfor %}
+  {% if mensajes %}
+    <div class="toast-container">
+      {% for categoria, mensaje in mensajes %}
+        <div class="toast toast-{{ categoria }} {% if categoria == 'success' %}toast-success-animated{% endif %}">
+          {% if categoria == 'success' %}
+          <div class="toast-icon">
+            <div class="checkmark-circle">
+              <span class="checkmark">✔</span>
+            </div>
           </div>
           {% endif %}
-        {% endwith %}
+          <div class="toast-text">
+            {{ mensaje }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
 
         {% if usuarios %}
-        <div class="table-card">
-          <div class="table-wrapper">
-            <table>
+        <div class="table-card table-card--users">
+  <div class="table-wrapper">
+    <table class="table-users">
               <thead>
                 <tr>
                   <th>ID</th>
@@ -59,11 +69,12 @@
                   <td>{{ udb.rol }}</td>
                   <td>
                     <div class="inline-actions">
-                      <a href="{{ url_for('editar_usuario', id_usuario=u.id_usuario) }}"
-   class="btn-pill-secondary">
-  Editar usuarios
-</a>
-                   
+                      <a
+                        href="{{ url_for('editar_usuario', id_usuario=udb.id_usuario) }}"
+                        class="btn-pill-secondary"
+                      >
+                        Editar usuario
+                      </a>
                     </div>
                   </td>
                 </tr>

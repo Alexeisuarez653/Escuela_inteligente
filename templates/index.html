@@ -24,7 +24,7 @@
             </div>
           </div>
           {% if u %}
-          <div class="session-info">
+         <div class="session-info">
             Sesión: {{ u.usuario }} ({{ u.rol }}) ·
             <a href="{{ url_for('logout') }}">Cerrar sesión</a>
           </div>
@@ -33,14 +33,25 @@
 
 
         {% with mensajes = get_flashed_messages(with_categories=True) %}
-          {% if mensajes %}
-          <ul class="flash-list">
-            {% for categoria, mensaje in mensajes %}
-            <li class="flash flash-{{ categoria }}">{{ mensaje }}</li>
-            {% endfor %}
-          </ul>
+  {% if mensajes %}
+    <div class="toast-container">
+      {% for categoria, mensaje in mensajes %}
+        <div class="toast toast-{{ categoria }} {% if categoria == 'success' %}toast-success-animated{% endif %}">
+          {% if categoria == 'success' %}
+          <div class="toast-icon">
+            <div class="checkmark-circle">
+              <span class="checkmark">✔</span>
+            </div>
+          </div>
           {% endif %}
-        {% endwith %}
+          <div class="toast-text">
+            {{ mensaje }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
 
         {% if u and u.rol == 'ADMIN' %}
         <div class="page-actions page-actions--split">

@@ -20,7 +20,9 @@ from models.alumnos_dao import (
     actualizar_foto_alumno,
     obtener_alumnos_por_carrera,
     obtener_alumno_por_id,
-    actualizar_alumno
+    actualizar_alumno,
+    obtener_alumno_por_nombre,
+    obtener_alumno_por_nombre_excluyendo_id
 )
 from models.registros_dao import( insertar_registro, 
 obtener_registros_por_alumno, 
@@ -214,13 +216,30 @@ def nuevo_alumno():
             return redirect(url_for("nuevo_alumno"))
 
      
+        if not (matricula and nombre and carrera and semestre):
+            flash("Todos los campos son obligatorios.", "error")
+            return redirect(url_for("nuevo_alumno"))
+
         if len(nombre) < 3:
             flash("El nombre debe tener al menos 3 caracteres.", "error")
             return redirect(url_for("nuevo_alumno"))
 
-      
+        existente_nombre = obtener_alumno_por_nombre(nombre)
+        if existente_nombre:
+            flash("Ya existe un alumno registrado con ese nombre.", "error")
+            return redirect(url_for("nuevo_alumno"))
+
         if carrera not in CARRERAS_OPCIONES:
             flash("Selecciona una carrera válida.", "error")
+            return redirect(url_for("nuevo_alumno"))
+
+        if not re.fullmatch(r"\d{5,20}", matricula):
+            flash("La matrícula debe contener solo dígitos y tener entre 5 y 20 caracteres.", "error")
+            return redirect(url_for("nuevo_alumno"))
+
+        existente = obtener_alumno_por_matricula(matricula)
+        if existente:
+            flash("Ya existe un alumno registrado con esa matrícula.", "error")
             return redirect(url_for("nuevo_alumno"))
 
        
@@ -472,9 +491,10 @@ def exportar_qr(id_alumno):
         mimetype="application/pdf"
     )
 @app.route("/alumnos/<int:id_alumno>/editar", methods=["GET", "POST"])
+@app.route("/alumno/<int:id_alumno>/editar", methods=["GET", "POST"])
 def editar_alumno(id_alumno):
     user = session.get("user")
-    if not user or user["rol"] != "ADMIN":
+    if not user or user.get("rol") != "ADMIN":
         return redirect(url_for("login"))
 
     alumno = obtener_alumno_por_id(id_alumno)
@@ -483,12 +503,55 @@ def editar_alumno(id_alumno):
         return redirect(url_for("index"))
 
     if request.method == "POST":
-        matricula = request.form.get("matricula")
-        nombre    = request.form.get("nombre")
-        carrera   = request.form.get("carrera")
-        semestre  = request.form.get("semestre")
+        matricula = request.form.get("matricula", "").strip()
+        nombre    = request.form.get("nombre", "").strip()
+        carrera   = request.form.get("carrera", "").strip()
+        semestre  = request.form.get("semestre", "").strip()
 
-        actualizar_alumno(id_alumno, matricula, nombre, carrera, semestre)
+        if not (matricula and nombre and carrera and semestre):
+            flash("Todos los campos son obligatorios.", "error")
+            return redirect(url_for("editar_alumno", id_alumno=id_alumno))
+
+        if len(nombre) < 3:
+            flash("El nombre debe tener al menos 3 caracteres.", "error")
+            return redirect(url_for("editar_alumno", id_alumno=id_alumno))
+
+        existente_nombre = obtener_alumno_por_nombre_excluyendo_id(
+            nombre, id_alumno
+        )
+        if existente_nombre:
+            flash("Ya existe otro alumno registrado con ese nombre.", "error")
+            return redirect(url_for("editar_alumno", id_alumno=id_alumno))
+
+        if carrera not in CARRERAS_OPCIONES:
+            flash("Selecciona una carrera válida.", "error")
+            return redirect(url_for("editar_alumno", id_alumno=id_alumno))
+
+        if not re.fullmatch(r"\d{5,20}", matricula):
+            flash(
+                "La matrícula debe contener solo dígitos y tener entre 5 y 20 caracteres.",
+                "error",
+            )
+            return redirect(url_for("editar_alumno", id_alumno=id_alumno))
+
+        try:
+            semestre_int = int(semestre)
+        except ValueError:
+            flash("El semestre debe ser un número entero.", "error")
+            return redirect(url_for("editar_alumno", id_alumno=id_alumno))
+
+        if semestre_int < 1 or semestre_int > 8:
+            flash("El semestre debe estar entre 1 y 8.", "error")
+            return redirect(url_for("editar_alumno", id_alumno=id_alumno))
+
+        actualizar_alumno(
+            id_alumno=id_alumno,
+            matricula=matricula,
+            nombre=nombre,
+            carrera=carrera,
+            semestre=semestre_int,
+        )
+
         flash("Alumno actualizado correctamente.", "success")
         return redirect(url_for("index"))
 
@@ -504,7 +567,6 @@ def editar_usuario(id_usuario):
         flash("No tienes permisos para editar usuarios.", "error")
         return redirect(url_for("login"))
 
-    # Cargamos el usuario a editar
     usuario_db = obtener_usuario_por_id(id_usuario)
     if not usuario_db:
         flash("Usuario no encontrado.", "error")

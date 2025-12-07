@@ -38,22 +38,22 @@
         {% endif %} {% endwith %}
 
         <div
-          id="scan-root"
-          class="scan-layout"
-          data-api-url="{{ url_for('api_scan') }}"
-        >
-          <div class="scan-reader-card">
-            <div id="reader"></div>
-          </div>
+  id="scan-root"
+  class="scan-layout"
+  data-api-url="{{ url_for('api_scan') }}"
+>
+  <div class="scan-reader-card">
+    <div id="reader"></div>
+  </div>
 
-          <div class="scan-result-card">
-            <div id="scan-result">Aún no se ha escaneado ningún código.</div>
+  <div class="scan-result-card">
+    <div id="scan-result">Aún no se ha escaneado ningún código.</div>
 
-            <div
-              id="scan-photo-wrapper"
-              class="scan-photo-wrapper"
-              style="display: none"
-            >
+    <div
+      id="scan-photo-wrapper"
+      class="scan-photo-wrapper"
+      style="display: none"
+    >
               <div class="scan-photo-title">Foto del alumno</div>
               <img id="scan-photo" class="avatar-large" alt="Foto del alumno" />
             </div>

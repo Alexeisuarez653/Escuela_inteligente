@@ -121,3 +121,35 @@ def actualizar_alumno(id_alumno, matricula, nombre, carrera, semestre):
     conn.commit()
     cursor.close()
     conn.close()
+def obtener_alumno_por_nombre(nombre):
+    """
+    Devuelve un alumno que tenga exactamente este nombre,
+    o None si no existe.
+    """
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = "SELECT * FROM alumnos WHERE nombre = %s LIMIT 1"
+    cursor.execute(sql, (nombre,))
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return row
+def obtener_alumno_por_nombre_excluyendo_id(nombre, id_alumno):
+    """
+    Devuelve un alumno que tenga ese nombre PERO que NO sea el id_alumno dado.
+    Sirve para validar nombre único al editar.
+    """
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    sql = """
+        SELECT *
+        FROM alumnos
+        WHERE nombre = %s
+          AND id_alumno <> %s
+        LIMIT 1
+    """
+    cursor.execute(sql, (nombre, id_alumno))
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return row

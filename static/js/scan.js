@@ -12,28 +12,43 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!resultDiv) return;
 
         resultDiv.textContent = texto;
-
         resultDiv.style.color = exito ? "#065f46" : "#b91c1c";
 
         if (resultCard) {
-
             resultCard.classList.remove("success", "error", "animated");
-
-
+            // “reflow” para reiniciar animación
             void resultCard.offsetWidth;
-
-
             resultCard.classList.add(exito ? "success" : "error", "animated");
         }
     }
 
     function onScanFailure(error) {
-        // Errores normales de lectura continua, solo log
         console.warn("Scan error:", error);
     }
 
+
+    function ocultarBotonScanFile() {
+        const csr = document.getElementById("reader__dashboard_section_csr");
+        if (!csr) return;
+
+        const elementos = csr.querySelectorAll("button, a, span, div");
+        elementos.forEach((el) => {
+            const texto = (el.textContent || "").trim().toLowerCase();
+            if (texto.includes("scan an image file")) {
+                el.style.display = "none";
+            }
+        });
+    }
+
+    function iniciarScanner() {
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+
+        setTimeout(ocultarBotonScanFile, 400);
+        setTimeout(ocultarBotonScanFile, 1200);
+    }
+
     function onScanSuccess(decodedText, decodedResult) {
-        // Se pausa el escaner para procesar -> pendiente fix / por ahora no errores criticos
+
         html5QrcodeScanner
             .clear()
             .catch((err) => console.error("Error al limpiar el scanner:", err));
@@ -45,9 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
             },
             body: JSON.stringify({ matricula: decodedText }),
         })
-            .then((resp) =>
-                resp.json().then((data) => ({ status: resp.status, data }))
-            )
+            .then((resp) => resp.json().then((data) => ({ status: resp.status, data })))
             .then(({ status, data }) => {
                 if (!data.ok || status >= 400) {
                     mostrarMensaje(
@@ -57,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     if (photoWrapper) photoWrapper.style.display = "none";
 
                     setTimeout(() => {
-                        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+                        iniciarScanner();
                     }, 2000);
                     return;
                 }
@@ -69,13 +82,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 if (a.foto_url && photoImg && photoWrapper) {
-                    // Con esto se evitó problemas de caché al actualizar la foto-> finish
+                    // evitar caché al actualizar foto
                     photoImg.src = a.foto_url + "?t=" + Date.now();
-
                     photoWrapper.style.display = "block";
 
                     photoWrapper.classList.remove("photo-visible");
-                    void photoWrapper.offsetWidth; 
+                    void photoWrapper.offsetWidth;
                     photoWrapper.classList.add("photo-visible");
                 } else if (photoWrapper) {
                     photoWrapper.classList.remove("photo-visible");
@@ -83,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 setTimeout(() => {
-                    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+                    iniciarScanner();
                 }, 2000);
             })
             .catch((err) => {
@@ -92,21 +104,22 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (photoWrapper) photoWrapper.style.display = "none";
 
                 setTimeout(() => {
-                    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+                    iniciarScanner();
                 }, 2000);
             });
     }
 
     const config = {
         fps: 10,
-        qrbox: { width: 250, height: 250 },
+
+        qrbox: function (vw, vh) {
+            const lado = Math.min(vw, vh) * 0.7;
+            return { width: lado, height: lado };
+        },
+        aspectRatio: 1.0,
+        rememberLastUsedCamera: true,
     };
 
-
-    window.html5QrcodeScanner = new Html5QrcodeScanner(
-        "reader",
-        config,
-        false
-    );
-    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    window.html5QrcodeScanner = new Html5QrcodeScanner("reader", config, false);
+    iniciarScanner();
 });
