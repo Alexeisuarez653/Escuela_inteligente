@@ -136,7 +136,7 @@ def obtener_alumno_por_nombre(nombre):
     return row
 def obtener_alumno_por_nombre_excluyendo_id(nombre, id_alumno):
     """
-    Devuelve un alumno que tenga ese nombre PERO que NO sea el id_alumno dado.
+    Devuelve un alumno que tenga ese nombreque no sea el id_alumno dado.<-- bug Fixed
     Sirve para validar nombre único al editar.
     """
     conn = get_connection()

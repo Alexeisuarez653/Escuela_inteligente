@@ -83,7 +83,7 @@
         </div>
         {% endif %}
 
-        <!-- FILTRO POR CARRERA (solo admin) -->
+  
         {% if u and u.rol == 'ADMIN' %}
         <form method="get" action="{{ url_for('index') }}" class="filter-form">
           <label for="carrera" class="filter-label">Filtrar por carrera:</label>
@@ -164,7 +164,7 @@
                       {% endif %}
                     </td>
 
-                    <td>
+                                        <td>
                       <div class="inline-actions">
                         <a
                           href="{{ url_for('historial_accesos', id_alumno=a.id_alumno) }}"
@@ -187,15 +187,15 @@
                           Editar
                         </a>
 
-                        
-    <form
-      action="{{ url_for('eliminar_alumno_route', id_alumno=a.id_alumno) }}"
-      method="post"
-      class="inline-form"
-    >
-      <button type="submit" class="btn-pill-danger">
-        Eliminar
-      </button>
+                        <form
+                          action="{{ url_for('eliminar_alumno_route', id_alumno=a.id_alumno) }}"
+                          method="post"
+                          class="inline-form"
+                        >
+                          <button type="submit" class="btn-pill-danger">
+                            Eliminar
+                          </button>
+                        </form>
                       </div>
                     </td>
                   </tr>
@@ -214,9 +214,5 @@
         {% endif %}
       </div>
     </div>
-
-    </div>
-
-    <script src="{{ url_for('static', filename='js/delete_modal.js') }}"></script>
   </body>
 </html>
